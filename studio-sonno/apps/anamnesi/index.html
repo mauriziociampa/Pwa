@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><script src="../../studio-ponte.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anamnesi">
+<title>Anamnesi insonnia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root {
+  --bg: #f5f3ee; --surface: #fff; --ink: #1d2a30; --muted: #5d6b71; --line: #dcd8cf;
+  --accent: #1f4e5f; --accent-soft: #e3edf0; --warn: #b5641c; --warn-soft: #fbeee0;
+  --danger: #a33a32; --ok: #2f6b45; --ok-soft: #e4f1e8; --radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+h1 { font-size: 1.35rem; margin: 0 0 .3rem; }
+h2 { font-size: 1.1rem; margin: 1.2rem 0 .6rem; }
+h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
+.sub, .muted { color: var(--muted); }
+.sub { margin: 0 0 1rem; }
+header { background: var(--accent); color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 16px 0; position: sticky; top: 0; z-index: 10; }
+.brand { max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.brand img { width: 30px; height: 30px; border-radius: 7px; }
+.brand small { display: block; opacity: .75; font-size: .78rem; }
+nav { display: flex; gap: 2px; max-width: 820px; margin: 10px auto 0; overflow-x: auto; scrollbar-width: none; }
+nav a { color: #fff; opacity: .8; text-decoration: none; padding: 9px 13px; border-radius: 8px 8px 0 0; white-space: nowrap; font-size: .93rem; }
+nav a.active { background: var(--bg); color: var(--accent); opacity: 1; font-weight: 600; }
+main { max-width: 820px; margin: 0 auto; padding: 18px 16px calc(env(safe-area-inset-bottom) + 90px); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.spacer { flex: 1; }
+button, .btn { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+button.secondary, .btn.secondary { background: var(--surface); color: var(--accent); }
+button.danger { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+button.small, .btn.small { padding: 6px 11px; font-size: .88rem; border-radius: 8px; }
+button.block { width: 100%; }
+button:disabled { opacity: .4; cursor: default; }
+input, select, textarea { font: inherit; color: var(--ink); padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: #fff; width: 100%; }
+textarea { resize: vertical; line-height: 1.4; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+label.f { display: flex; flex-direction: column; gap: 5px; font-size: .9rem; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: .8rem; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.empty { text-align: center; color: var(--muted); padding: 30px 12px; }
+.list .item { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.list .item:last-child { border-bottom: 0; }
+.list .item:hover { background: var(--accent-soft); }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+/* Scheda */
+details.sez { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; }
+details.sez > summary { list-style: none; cursor: pointer; padding: 13px 16px; display: flex; gap: 10px; align-items: center; font-weight: 600; }
+details.sez > summary::-webkit-details-marker { display: none; }
+details.sez > summary .lt { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; flex: none; }
+details.sez > summary .chev { margin-left: auto; color: var(--muted); transition: transform .15s; }
+details.sez[open] > summary .chev { transform: rotate(90deg); }
+details.sez > .body { padding: 2px 16px 14px; border-top: 1px solid var(--line); }
+.campo { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.campo:last-child { border-bottom: 0; }
+.campo > .lab { font-size: .95rem; margin-bottom: 6px; }
+.campo > .lab b { color: var(--accent); margin-right: 4px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg label { padding: 7px 16px; cursor: pointer; border-right: 1px solid var(--line); user-select: none; }
+.seg label:last-child { border-right: 0; }
+.seg input { display: none; }
+.seg label.on { background: var(--accent); color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips label { border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; cursor: pointer; user-select: none; font-size: .92rem; }
+.chips input { display: none; }
+.chips label.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.inl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.inl input[type=number] { width: 110px; }
+.inl input[type=time] { width: 130px; }
+.inl .u { color: var(--muted); }
+.nota { margin-top: 6px; font-size: .9rem; }
+.nota input { font-size: .9rem; padding: 6px 10px; background: #fbfaf7; }
+.toolbar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(245,243,238,.96); border-top: 1px solid var(--line); padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px); z-index: 20; }
+.toolbar .in { max-width: 820px; margin: 0 auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.saved { font-size: .85rem; color: var(--muted); }
+.modal { position: fixed; inset: 0; background: rgba(20,30,35,.45); z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 5vh 12px; overflow-y: auto; }
+.modal[hidden] { display: none; }
+.modal-box { background: var(--surface); border-radius: 14px; padding: 20px; width: 100%; max-width: 560px; position: relative; }
+.modal-close { position: absolute; right: 8px; top: 6px; background: transparent; border: 0; color: var(--muted); font-size: 1.6rem; padding: 2px 8px; }
+.stack { display: grid; gap: 8px; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 80px); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 60; max-width: 90vw; }
+.check { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.check input { width: auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icons/icon-192.png" alt=""><div><strong>Scheda di anamnesi per l'insonnia</strong><small>Uso clinico</small></div></div>
+  <nav id="nav">
+    <a href="#elenco" data-r="elenco">Schede</a>
+    <a href="#strumenti" data-r="strumenti">Esporta e impostazioni</a>
+  </nav>
+</header>
+<main id="view"></main>
+<div id="toolbar"></div>
+<div id="modal" class="modal" hidden><div class="modal-box"><button class="modal-close" aria-label="Chiudi">×</button><div id="modal-body"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="../../vendor/jspdf.umd.min.js"></script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="schema.js"></script>
+<script>
+'use strict';
+const FILE_TIPO = 'anamnesi-insonnia', FILE_VERSIONE = 1;
+const K = { schede: 'anam.schede', pin: 'anam.pin', settings: 'anam.impostazioni' };
+
+/* ---------- utilità ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const oggi = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const fmtD = s => { if (!s) return '—'; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+const safe = s => String(s).trim().replace(/[^\w-]+/g, '_') || 'scheda';
+const normCode = c => String(c ?? '').trim().toUpperCase();
+function load(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { toast('Impossibile salvare sul dispositivo'); return false; } }
+function toast(m, ms = 2400) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+function openModal(html, mount) { $('#modal-body').innerHTML = html; $('#modal').hidden = false; mount && mount($('#modal-body')); }
+function closeModal() { $('#modal').hidden = true; $('#modal-body').innerHTML = ''; }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.classList.contains('modal-close')) closeModal(); });
+function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+async function condividiOScarica(name, blob, type) {
+  const file = new File([blob], name, { type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  download(name, blob);
+}
+
+/* ---------- dati ---------- */
+const schede = () => load(K.schede, []);
+const getScheda = id => schede().find(s => s.id === id);
+function putScheda(s) { const l = schede(); const i = l.findIndex(x => x.id === s.id); s.updatedAt = new Date().toISOString(); if (i >= 0) l[i] = s; else l.push(s); return save(K.schede, l); }
+function nuovaScheda(da) {
+  const s = { id: uid(), codice: da ? da.codice : '', data: oggi(), invio: '', createdAt: new Date().toISOString(), v: {} };
+  if (da) SEZIONI[0].campi.forEach(c => { if (da.v[c.id] !== undefined) s.v[c.id] = da.v[c.id]; });
+  putScheda(s); return s;
+}
+const nomeScheda = s => [s.v.cognome, s.v.nome].filter(Boolean).join(' ') || s.v.ragioneSociale || 'Senza nome';
+function compilati(s, S) {
+  let n = 0, tot = 0;
+  S.campi.forEach(c => {
+    tot++;
+    const keys = c.tipo === 'orari' ? [c.id + '_lav', c.id + '_lib'] : c.tipo === 'dalleAlle' ? [c.id + '_dalle', c.id + '_alle'] : [c.id];
+    if (keys.some(k => { const v = s.v[k]; return v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length); })) n++;
+  });
+  return [n, tot];
+}
+/* valore di una variabile «piatta» (vedi variabili() in schema.js) */
+function valoreVar(s, va) {
+  if (va.opz) { const arr = s.v[va.campo.id] || []; return arr.includes(va.opz) ? 1 : (arr.length || s.v[va.campo.id + '_altro'] ? 0 : null); }
+  const v = s.v[va.key];
+  return v === undefined || v === '' ? null : v;
+}
+
+/* ---------- indici calcolati ---------- */
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const isTime = t => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+function durata(da, a) { if (!isTime(da) || !isTime(a)) return null; let d = toMin(a) - toMin(da); if (d <= 0) d += 1440; return Math.round(d / 6) / 10; }
+function indici(v) {
+  const b = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'b10', 'b11', 'b12', 'b13'];
+  const risposte = b.filter(k => v[k] === 0 || v[k] === 1);
+  const bmi = v.peso && v.altezza ? Math.round(v.peso / ((v.altezza / 100) ** 2) * 10) / 10 : null;
+  return {
+    nSintomi: risposte.length ? b.filter(k => v[k] === 1).length : null,
+    tlLav: durata(v.f23_lav, v.f26_lav), tlLib: durata(v.f23_lib, v.f26_lib),
+    finestraLav: durata(v.f24_lav, v.f25_lav), finestraLib: durata(v.f24_lib, v.f25_lib),
+    sonnoDesiderato: durata(v.f28_dalle, v.f28_alle), bmi,
+  };
+}
+const fmtN = (x, d = 1) => x === null || x === undefined ? '—' : Number(x).toLocaleString('it-IT', { maximumFractionDigits: d });
+
+/* ---------- PIN ---------- */
+let sbloccato = !!(window.StudioPonte && StudioPonte.clinico);
+async function hash(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('anam-pin:' + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function schermataPin() {
+  $('#toolbar').innerHTML = '';
+  const pinSet = !!load(K.pin, null);
+  $('#view').innerHTML = `
+    <h1>Accesso</h1>
+    <p class="sub">${pinSet ? 'Inserisca il PIN.' : 'Primo accesso: scelga un PIN (almeno 4 cifre). Le schede contengono dati personali e sanitari.'}</p>
+    <div class="card" style="max-width:360px">
+      <label class="f">PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>
+      ${pinSet ? '' : `<label class="f" style="margin-top:10px">Ripeta il PIN<input id="pin2" type="password" inputmode="numeric" autocomplete="off"></label>`}
+      <button class="block" id="go" style="margin-top:14px">${pinSet ? 'Entra' : 'Imposta PIN ed entra'}</button>
+    </div>`;
+  const go = async () => {
+    const p = $('#pin').value.trim();
+    if (pinSet) { if (await hash(p) === load(K.pin, null)) { sbloccato = true; render(); } else { toast('PIN non corretto'); $('#pin').value = ''; } }
+    else {
+      if (!/^\d{4,}$/.test(p)) { toast('Il PIN deve avere almeno 4 cifre'); return; }
+      if (p !== $('#pin2').value.trim()) { toast('I due PIN non coincidono'); return; }
+      save(K.pin, await hash(p)); sbloccato = true; render();
+    }
+  };
+  $('#go').onclick = go;
+  $$('#view input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
+  $('#pin').focus();
+}
+
+/* ---------- router ---------- */
+const routes = {};
+function render() {
+  if (!sbloccato) return schermataPin();
+  const [r, arg] = (location.hash.slice(1) || 'elenco').split('/');
+  $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.r === r || (r === 'scheda' && a.dataset.r === 'elenco')));
+  $('#toolbar').innerHTML = '';
+  $('#view').oninput = null;
+  (routes[r] || routes.elenco)(arg);
+}
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+$$('#nav a').forEach(a => a.addEventListener('click', () => { if (location.hash === a.getAttribute('href')) render(); }));
+
+/* ---------- elenco ---------- */
+routes.elenco = () => {
+  const l = schede().sort((a, b) => (b.data || '').localeCompare(a.data || '') || b.updatedAt.localeCompare(a.updatedAt));
+  $('#view').innerHTML = `
+    <div class="row"><div><h1>Schede di anamnesi</h1><p class="sub">${l.length} ${l.length === 1 ? 'scheda' : 'schede'} su questo dispositivo</p></div><div class="spacer"></div><label class="btn secondary">Importa dal paziente<input type="file" id="iPaz" accept=".json,application/json" multiple hidden></label><button id="nuova">+ Nuova scheda</button></div>
+    ${l.length ? `<input id="q" type="search" placeholder="Cerca per nome, codice o data" style="margin-bottom:10px"><div class="list" id="lista"></div>` : `<div class="card empty">Nessuna scheda. Tocchi «Nuova scheda» per iniziare.</div>`}`;
+  $('#nuova').onclick = () => { const s = nuovaScheda(); location.hash = `scheda/${s.id}`; };
+  $('#iPaz').onchange = e => importaPaziente([...e.target.files]).then(() => { e.target.value = ''; });
+  if (!l.length) return;
+  const draw = () => {
+    const q = $('#q').value.trim().toLowerCase();
+    $('#lista').innerHTML = l.filter(s => !q || [nomeScheda(s), s.codice, fmtD(s.data)].join(' ').toLowerCase().includes(q)).map(s => {
+      const tot = SEZIONI.reduce((a, S) => { const [n, t] = compilati(s, S); return [a[0] + n, a[1] + t]; }, [0, 0]);
+      return `<div class="item" data-id="${s.id}"><div style="flex:1;min-width:0"><strong>${esc(nomeScheda(s))}</strong>${s.codice ? ` <span class="badge">${esc(normCode(s.codice))}</span>` : ''}<br><span class="muted" style="font-size:.88rem">${fmtD(s.data)}${s.invio ? ' · inviato da ' + esc(s.invio) : ''}</span></div><span class="badge ${tot[0] === tot[1] ? 'ok' : ''}">${Math.round(tot[0] / tot[1] * 100)}%</span></div>`;
+    }).join('') || '<div class="empty">Nessuna scheda corrisponde alla ricerca.</div>';
+    $$('#lista .item').forEach(el => el.onclick = () => { location.hash = `scheda/${el.dataset.id}`; });
+  };
+  $('#q').oninput = draw; draw();
+};
+
+/* ---------- scheda ---------- */
+function campoHtml(c, v) {
+  const val = k => v[k] ?? '';
+  const nota = c.nota ? `<div class="nota"><input data-k="${c.id}_nota" value="${esc(val(c.id + '_nota'))}" placeholder="Nota"></div>` : '';
+  const lab = `<div class="lab">${c.n ? `<b>${esc(c.n)}.</b>` : ''}${esc(c.label)}</div>`;
+  let w = '';
+  switch (c.tipo) {
+    case 'text': w = `<input data-k="${c.id}" value="${esc(val(c.id))}" ${c.input ? `type="${c.input}"` : ''}>`; break;
+    case 'date': w = `<input type="date" data-k="${c.id}" value="${esc(val(c.id))}">`; break;
+    case 'textarea': w = `<textarea data-k="${c.id}" rows="${c.righe || 3}">${esc(val(c.id))}</textarea>`; break;
+    case 'num': w = `<div class="inl"><input type="number" data-k="${c.id}" data-num="1" inputmode="decimal" min="${c.min}" max="${c.max}" step="${c.step}" value="${esc(val(c.id))}"><span class="u">${esc(c.unita || '')}</span></div>`; break;
+    case 'sino': w = `<div class="seg">${[['Sì', 1], ['No', 0]].map(([l, x]) => `<label class="${v[c.id] === x ? 'on' : ''}"><input type="radio" name="${c.id}" data-k="${c.id}" data-int="1" value="${x}" ${v[c.id] === x ? 'checked' : ''}>${l}</label>`).join('')}</div>`; break;
+    case 'scelta': w = `<div class="seg">${c.opz.map(o => `<label class="${v[c.id] === o ? 'on' : ''}"><input type="radio" name="${c.id}" data-k="${c.id}" value="${esc(o)}" ${v[c.id] === o ? 'checked' : ''}>${esc(o)}</label>`).join('')}</div>`; break;
+    case 'multi': w = `<div class="chips">${c.opz.map(o => { const on = (v[c.id] || []).includes(o); return `<label class="${on ? 'on' : ''}"><input type="checkbox" data-multi="${c.id}" value="${esc(o)}" ${on ? 'checked' : ''}>${esc(o)}</label>`; }).join('')}</div><input data-k="${c.id}_altro" value="${esc(val(c.id + '_altro'))}" placeholder="Altro / dettagli" style="margin-top:8px">`; break;
+    case 'orari': w = `<div class="inl"><label class="f">G. lavorativi<input type="time" data-k="${c.id}_lav" value="${esc(val(c.id + '_lav'))}"></label><label class="f">G. liberi<input type="time" data-k="${c.id}_lib" value="${esc(val(c.id + '_lib'))}"></label></div>`; break;
+    case 'dalleAlle': w = `<div class="inl"><label class="f">Dalle<input type="time" data-k="${c.id}_dalle" value="${esc(val(c.id + '_dalle'))}"></label><label class="f">Alle<input type="time" data-k="${c.id}_alle" value="${esc(val(c.id + '_alle'))}"></label></div>`; break;
+  }
+  return `<div class="campo">${lab}${w}${nota}</div>`;
+}
+let aperte = new Set(['A', 'B']);
+routes.scheda = id => {
+  const s = getScheda(id);
+  if (!s) { location.hash = 'elenco'; return; }
+  const n = schede().filter(x => x.codice && normCode(x.codice) === normCode(s.codice)).length;
+  $('#view').innerHTML = `
+    <p style="margin:0 0 8px"><a href="#elenco">← Schede</a></p>
+    <h1 id="titolo">${esc(nomeScheda(s))}</h1>
+    <div class="card"><div class="grid">
+      <label class="f">Data<input type="date" id="data" value="${esc(s.data)}"></label>
+      <label class="f">Invio<input id="invio" value="${esc(s.invio)}"></label>
+      <label class="f">Codice paziente (per l'Archivio Esiti)<input id="codice" value="${esc(s.codice)}" autocapitalize="characters" placeholder="es. P001"></label>
+    </div></div>
+    ${SEZIONI.map(S => { const [c, t] = compilati(s, S); return `<details class="sez" data-sez="${S.k}" ${aperte.has(S.k) ? 'open' : ''}><summary><span class="lt">${S.k}</span><span>${esc(S.titolo)}</span><span class="badge ${c === t ? 'ok' : ''}" data-cnt="${S.k}" style="margin-left:6px">${c}/${t}</span><span class="chev">›</span></summary><div class="body">${S.campi.map(c => campoHtml(c, s.v)).join('')}${S.k === 'L' ? `<p class="muted" id="bmi" style="font-size:.88rem;margin:6px 0 0"></p>` : ''}${S.k === 'F' ? `<p class="muted" id="tl" style="font-size:.88rem;margin:6px 0 0"></p>` : ''}</div></details>`; }).join('')}`;
+  $('#toolbar').innerHTML = `<div class="toolbar"><div class="in"><span class="saved" id="saved">Salvataggio automatico</span><div class="spacer"></div><button class="small secondary" id="altro">Altro…</button><button class="small" id="pdf">Report PDF</button></div></div>`;
+  let timer;
+  const salva = () => { clearTimeout(timer); timer = setTimeout(() => { if (putScheda(s)) { $('#saved').textContent = 'Salvato alle ' + new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }); } aggiorna(); }, 300); };
+  const aggiorna = () => {
+    $('#titolo').textContent = nomeScheda(s);
+    SEZIONI.forEach(S => { const [c, t] = compilati(s, S); const b = $(`[data-cnt="${S.k}"]`); b.textContent = `${c}/${t}`; b.classList.toggle('ok', c === t); });
+    const ix = indici(s.v);
+    $('#bmi').textContent = ix.bmi ? `Indice di massa corporea (calcolato): ${fmtN(ix.bmi)}` : '';
+    $('#tl').textContent = (ix.tlLav || ix.tlLib) ? `Tempo a letto (23 → 26): lavorativi ${fmtN(ix.tlLav)} h, liberi ${fmtN(ix.tlLib)} h · Dal mettersi a dormire al risveglio (24 → 25): lavorativi ${fmtN(ix.finestraLav)} h, liberi ${fmtN(ix.finestraLib)} h` : '';
+  };
+  aggiorna();
+  $('#data').oninput = e => { s.data = e.target.value; if (s.v.dataNascita) { const x = etaDa(s.v.dataNascita, s.data); if (x !== null) { s.v.eta = x; const ie = $('[data-k="eta"]'); if (ie) ie.value = x; } } salva(); };
+  $('#invio').oninput = e => { s.invio = e.target.value; salva(); };
+  $('#codice').oninput = e => { s.codice = e.target.value; salva(); };
+  $$('details.sez').forEach(d => d.addEventListener('toggle', () => { d.open ? aperte.add(d.dataset.sez) : aperte.delete(d.dataset.sez); }));
+  // un solo gestore per la vista: sostituisce quello della scheda aperta in precedenza
+  $('#view').oninput = e => {
+    const el = e.target, k = el.dataset.k;
+    if (el.dataset.multi) {
+      const id = el.dataset.multi; const arr = new Set(s.v[id] || []);
+      el.checked ? arr.add(el.value) : arr.delete(el.value); s.v[id] = [...arr];
+      el.parentElement.classList.toggle('on', el.checked); salva(); return;
+    }
+    if (!k) return;
+    if (el.type === 'radio') {
+      s.v[k] = el.dataset.int ? +el.value : el.value;
+      $$(`input[name="${el.name}"]`).forEach(r => r.parentElement.classList.toggle('on', r.checked));
+    } else if (el.dataset.num) {
+      const x = parseFloat(String(el.value).replace(',', '.'));
+      s.v[k] = Number.isFinite(x) ? x : '';
+    } else s.v[k] = el.value;
+    if (k === 'dataNascita') { const e = etaDa(el.value, s.data); if (e !== null) { s.v.eta = e; const ie = $('[data-k="eta"]'); if (ie) ie.value = e; } }
+    salva();
+  };
+  // un secondo tocco su Sì/No già selezionato annulla la risposta
+  $$('.seg label').forEach(l => l.addEventListener('click', e => {
+    const inp = $('input', l);
+    if (inp.checked && e.target === l) { e.preventDefault(); inp.checked = false; delete s.v[inp.dataset.k]; l.classList.remove('on'); salva(); }
+  }));
+  $('#pdf').onclick = () => opzioniPdf(s);
+  $('#altro').onclick = () => openModal(`
+    <h2 style="margin-top:0">${esc(nomeScheda(s))}</h2>
+    <div class="stack">
+      <button id="xGest">Esporta per il gestionale (fatturazione, .xls)</button>
+      <button id="xArch">Esporta per l'Archivio Esiti</button>
+      <button class="secondary" id="xNuova">Nuova scheda per lo stesso paziente</button>
+      <button class="secondary" id="xJson">Scarica la scheda (file completo)</button>
+      <button class="danger" id="xDel">Elimina la scheda</button>
+    </div>
+    <p class="muted" style="font-size:.85rem">Il file per l'Archivio Esiti contiene solo le risposte strutturate (sì/no, scelte, numeri, orari): niente dati identificativi, testi liberi o note. Il paziente è identificato solo dal codice${s.codice ? ` <b>${esc(normCode(s.codice))}</b>` : ''}.</p>`, root => {
+    $('#xGest', root).onclick = () => { closeModal(); esportaGestionale([s]); };
+    $('#xArch', root).onclick = () => { closeModal(); esportaArchivio([s]); };
+    $('#xNuova', root).onclick = () => { closeModal(); const t = nuovaScheda(s); toast('Creata una nuova scheda con la stessa anagrafica'); location.hash = `scheda/${t.id}`; };
+    $('#xJson', root).onclick = () => { closeModal(); download(`anamnesi_${safe(nomeScheda(s))}_${s.data}.json`, new Blob([JSON.stringify({ tipo: 'anamnesi-insonnia-backup', versione: 1, schede: [s] }, null, 1)], { type: 'application/json' })); };
+    $('#xDel', root).onclick = () => { if (!confirm(`Eliminare definitivamente la scheda di ${nomeScheda(s)} del ${fmtD(s.data)}?`)) return; save(K.schede, schede().filter(x => x.id !== s.id)); closeModal(); location.hash = 'elenco'; };
+  });
+};
+
+/* ---------- export per l'Archivio Esiti (pseudonimizzato) ---------- */
+function recordArchivio(s) {
+  const answers = {};
+  for (const va of variabili()) {
+    // solo le risposte strutturate destinate all'Archivio: niente dati identificativi, testi liberi o note
+    if (va.campo.idf || !va.campo.arch || va.nota || va.opz || va.key.endsWith('_altro')) continue;
+    const x = s.v[va.key];
+    if (x !== undefined && x !== '') answers[va.key] = x;
+  }
+  SEZIONI.forEach(S => S.campi.filter(c => c.tipo === 'multi' && c.arch).forEach(c => { answers[c.id] = s.v[c.id] || []; }));
+  const [y, m, d] = (s.data || oggi()).split('-').map(Number);
+  return { id: s.id, code: normCode(s.codice), completedAt: new Date(y, m - 1, d, 12).toISOString(), answers };
+}
+function esportaArchivio(lista) {
+  const senza = lista.filter(s => !normCode(s.codice));
+  if (senza.length) { alert(`${senza.length === 1 ? 'La scheda' : `${senza.length} schede`} senza codice paziente non ${senza.length === 1 ? 'può' : 'possono'} essere esportat${senza.length === 1 ? 'a' : 'e'} per l'Archivio. Inserisca il codice nella scheda.`); lista = lista.filter(s => normCode(s.codice)); if (!lista.length) return; }
+  const nome = lista.length === 1 ? `anamnesi_${safe(normCode(lista[0].codice))}_${lista[0].data}.json` : `anamnesi_archivio_${oggi()}.json`;
+  condividiOScarica(nome, new Blob([JSON.stringify({ tipo: FILE_TIPO, versione: FILE_VERSIONE, records: lista.map(recordArchivio) }, null, 1)], { type: 'application/json' }), 'application/json');
+}
+
+/* ---------- report PDF ---------- */
+function opzioniPdf(s) {
+  openModal(`<h2 style="margin-top:0">Report PDF</h2>
+    <label class="check"><input type="checkbox" id="oId" checked> Includi i dati identificativi (nome, contatti, CF, residenza)</label>
+    <label class="check"><input type="checkbox" id="oVuoti"> Includi anche i campi non compilati</label>
+    <div class="stack" style="margin-top:12px"><button id="oGo">Crea PDF</button></div>`, root => {
+    $('#oGo', root).onclick = () => { const id = $('#oId', root).checked, vuoti = $('#oVuoti', root).checked; closeModal(); pdfScheda(s, { id, vuoti }); };
+  });
+}
+function pdfScheda(s, opt) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const PW = 210, PH = 297, M = 15, CW = PW - 2 * M;
+  const ACC = [31, 78, 95], INK = [29, 42, 48], MUT = [93, 107, 113], LINE = [210, 206, 198];
+  const clean = t => String(t ?? '').replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/→/g, '-');
+  let y = M;
+  const color = c => doc.setTextColor(...c);
+  const font = (st, sz) => { doc.setFont('helvetica', st); doc.setFontSize(sz); };
+  const need = h => { if (y + h > PH - M - 8) { doc.addPage(); y = M; } };
+  const hdr = load(K.settings, {}).intestazione || '';
+  const ix = indici(s.v);
+  // intestazione
+  font('bold', 16); color(INK); doc.text('Scheda di anamnesi per l’insonnia', M, y + 5);
+  font('normal', 9.5); color(MUT);
+  const chi = opt.id ? nomeScheda(s) : (normCode(s.codice) || 'paziente');
+  doc.text(clean(`${chi}${opt.id && s.codice ? ' · codice ' + normCode(s.codice) : ''} · data ${fmtD(s.data)}${s.invio ? ' · invio: ' + s.invio : ''}`), M, y + 11);
+  const right = [...(hdr ? doc.splitTextToSize(clean(hdr), 70) : []), `Generato il ${new Date().toLocaleDateString('it-IT')}`];
+  right.forEach((t, i) => doc.text(t, PW - M, y + 4 + i * 4.2, { align: 'right' }));
+  y += Math.max(15, 6 + right.length * 4.2); doc.setDrawColor(...ACC); doc.setLineWidth(.8); doc.line(M, y, PW - M, y); y += 3;
+
+  const testo = (c, k) => {
+    const v = s.v[k];
+    if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) return null;
+    if (c.tipo === 'sino') return v === 1 ? 'Sì' : 'No';
+    if (c.tipo === 'num') return `${String(v).replace('.', ',')}${(c.unita || '').startsWith('/') ? '' : ' '}${c.unita || ''}`.trim();
+    if (c.tipo === 'multi') return v.join(', ');
+    if (c.tipo === 'date') return fmtD(v);
+    return String(v);
+  };
+  const LW = 78; // larghezza colonna etichette
+  for (const S of SEZIONI) {
+    const righe = [];
+    for (const c of S.campi) {
+      if (!opt.id && c.idf) continue;
+      let val;
+      if (c.tipo === 'orari') { const a = s.v[c.id + '_lav'], b = s.v[c.id + '_lib']; val = a || b ? `lavorativi ${a || '—'} · liberi ${b || '—'}` : null; }
+      else if (c.tipo === 'dalleAlle') { const a = s.v[c.id + '_dalle'], b = s.v[c.id + '_alle']; val = a || b ? `dalle ${a || '—'} alle ${b || '—'}` : null; }
+      else val = testo(c, c.id);
+      if (c.tipo === 'multi' && s.v[c.id + '_altro']) val = (val ? val + ' — ' : '') + s.v[c.id + '_altro'];
+      const nota = c.nota ? s.v[c.id + '_nota'] : '';
+      if (val === null && !nota && !opt.vuoti) continue;
+      righe.push({ c, val, nota });
+    }
+    if (S.k === 'F' && (ix.tlLav || ix.tlLib)) righe.push({ c: { label: 'Tempo a letto calcolato (da 23 a 26)' }, val: `lavorativi ${fmtN(ix.tlLav)} h · liberi ${fmtN(ix.tlLib)} h`, calc: true });
+    if (S.k === 'L' && ix.bmi) righe.push({ c: { label: 'Indice di massa corporea (calcolato)' }, val: fmtN(ix.bmi), calc: true });
+    if (!righe.length) continue;
+    need(16); y += 5;
+    doc.setFillColor(...ACC); doc.roundedRect(M, y - 4.2, 7, 6, 1, 1, 'F'); font('bold', 10); doc.setTextColor(255, 255, 255); doc.text(S.k, M + 3.5, y, { align: 'center' });
+    font('bold', 11.5); color(ACC); doc.text(clean(S.titolo), M + 10, y); y += 2.5;
+    doc.setDrawColor(...ACC); doc.setLineWidth(.3); doc.line(M, y, M + CW, y); y += 2;
+    for (const r of righe) {
+      const lab = (r.c.n ? r.c.n + '. ' : '') + r.c.label;
+      const lungo = r.c.tipo === 'textarea';
+      font('normal', 9); color(MUT);
+      const labL = doc.splitTextToSize(clean(lab), lungo ? CW : LW - 3);
+      font(r.val === null ? 'normal' : (lungo ? 'normal' : 'bold'), 9.5); color(INK);
+      const valL = doc.splitTextToSize(clean(r.val ?? '—'), lungo ? CW : CW - LW);
+      const notaL = r.nota ? doc.splitTextToSize(clean('Nota: ' + r.nota), CW - (lungo ? 0 : LW)) : [];
+      const h = lungo ? labL.length * 4 + valL.length * 4.3 + notaL.length * 3.8 + 3 : Math.max(labL.length * 4, valL.length * 4.3) + notaL.length * 3.8 + 3;
+      need(h);
+      font('normal', 9); color(MUT); doc.text(labL, M, y + 3.6);
+      if (lungo) { font('normal', 9.5); color(r.val === null ? MUT : INK); doc.text(valL, M, y + 3.8 + labL.length * 4); }
+      else { font(r.val === null ? 'normal' : 'bold', 9.5); color(r.val === null ? MUT : INK); doc.text(valL, M + LW, y + 3.6); }
+      if (notaL.length) { const yn = y + 3.6 + (lungo ? labL.length * 4 + valL.length * 4.3 : Math.max(labL.length * 4, valL.length * 4.3)); font('italic', 8.5); color(MUT); doc.text(notaL, lungo ? M : M + LW, yn); }
+      y += h; doc.setDrawColor(...LINE); doc.setLineWidth(.15); doc.line(M, y, M + CW, y);
+    }
+  }
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i); font('normal', 7.5); color(MUT); doc.setDrawColor(...LINE); doc.setLineWidth(.2);
+    doc.line(M, PH - M, PW - M, PH - M);
+    doc.text(clean(`Anamnesi insonnia · ${chi} · Documento riservato a uso clinico`), M, PH - M + 4);
+    doc.text(`Pagina ${i} di ${n}`, PW - M, PH - M + 4, { align: 'right' });
+  }
+  const blob = doc.output('blob');
+  const name = `Anamnesi_${safe(opt.id ? nomeScheda(s) : (normCode(s.codice) || 'paziente'))}_${s.data}.pdf`;
+  const file = new File([blob], name, { type: 'application/pdf' });
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  openModal(`<h2 style="margin-top:0">Report PDF pronto</h2><p class="muted">${esc(name)}</p>
+    <div class="stack">${canShare ? '<button id="pS">Condividi PDF</button>' : ''}<button class="${canShare ? 'secondary' : ''}" id="pD">Scarica PDF</button><button class="secondary" id="pO">Apri anteprima</button></div>`, root => {
+    if (canShare) $('#pS', root).onclick = () => navigator.share({ files: [file], title: name }).catch(e => { if (e.name !== 'AbortError') download(name, blob); });
+    $('#pD', root).onclick = () => download(name, blob);
+    $('#pO', root).onclick = () => { const u = URL.createObjectURL(blob); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  });
+}
+
+/* ---------- esportazioni e impostazioni ---------- */
+routes.strumenti = () => {
+  const l = schede();
+  $('#view').innerHTML = `
+    <h1>Esporta e impostazioni</h1>
+    <div class="card"><h3 style="margin-top:0">Archivio Esiti</h3>
+      <p class="muted" style="margin-top:0;font-size:.9rem">File pseudonimizzato (solo codice paziente) con tutte le schede dotate di codice, da importare nell'Archivio Esiti.</p>
+      <button id="eArch" ${l.length ? '' : 'disabled'}>Esporta tutte per l'Archivio</button></div>
+    <div class="card"><h3 style="margin-top:0">Gestionale per la fatturazione</h3>
+      <p class="muted" style="margin-top:0;font-size:.9rem">File .xls con l'anagrafica dei pazienti (21 colonne, foglio «Foglio1»), nel formato di importazione del gestionale. Come ID paziente usa il codice fiscale (o la partita IVA per le aziende). Le schede con dati mancanti vengono segnalate.</p>
+      <button id="eGest" ${l.length ? '' : 'disabled'}>Esporta per il gestionale (.xls)</button></div>
+    <div class="card"><h3 style="margin-top:0">Foglio di calcolo (CSV)</h3>
+      <p class="muted" style="margin-top:0;font-size:.9rem">Una riga per scheda, una colonna per ogni risposta e nota, più gli indici calcolati. Separatore «;», apribile con Excel.</p>
+      <label class="check"><input type="checkbox" id="cId"> Includi i dati identificativi (nome, contatti, CF, residenza)</label>
+      <button id="eCsv" ${l.length ? '' : 'disabled'}>Esporta CSV</button></div>
+    <div class="card"><h3 style="margin-top:0">Backup</h3>
+      <p class="muted" style="margin-top:0;font-size:.9rem">Le schede sono salvate solo su questo dispositivo. Il backup contiene tutti i dati, anche identificativi: lo conservi in un luogo sicuro. Il ripristino aggiunge le schede mancanti senza duplicarle.</p>
+      <div class="row"><button id="eBk" ${l.length ? '' : 'disabled'}>Scarica backup</button><label class="btn secondary">Ripristina backup<input type="file" id="iBk" accept=".json,application/json" hidden></label></div></div>
+    <div class="card"><h3 style="margin-top:0">Impostazioni</h3>
+      <label class="f">Struttura / clinico (intestazione dei PDF)<input id="hdr" value="${esc(load(K.settings, {}).intestazione || '')}"></label>
+      <div class="row" style="margin-top:10px"><button class="secondary" id="hSave">Salva</button><div class="spacer"></div><button class="secondary small" id="chPin">Cambia PIN</button><button class="secondary small" id="lock">Blocca</button></div></div>`;
+  $('#eArch').onclick = () => esportaArchivio(l);
+  $('#eGest').onclick = () => esportaGestionale(l);
+  $('#eCsv').onclick = () => esportaCsv(l, $('#cId').checked);
+  $('#eBk').onclick = () => download(`backup_anamnesi_${oggi()}.json`, new Blob([JSON.stringify({ tipo: 'anamnesi-insonnia-backup', versione: 1, esportatoIl: new Date().toISOString(), schede: l }, null, 1)], { type: 'application/json' }));
+  $('#iBk').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.tipo !== 'anamnesi-insonnia-backup' || !Array.isArray(d.schede)) throw new Error('il file non è un backup delle schede di anamnesi');
+      const cur = schede(); let n = 0;
+      d.schede.forEach(s => { if (s && s.id && s.v && !cur.some(x => x.id === s.id)) { cur.push(s); n++; } });
+      save(K.schede, cur); toast(`Ripristinate ${n} schede`); render();
+    } catch (err) { alert('Ripristino non riuscito: ' + err.message); }
+  };
+  $('#hSave').onclick = () => { save(K.settings, { ...load(K.settings, {}), intestazione: $('#hdr').value }); toast('Salvato'); };
+  $('#chPin').onclick = () => { if (confirm('Impostare un nuovo PIN? Le schede restano invariate.')) { localStorage.removeItem(K.pin); sbloccato = false; render(); } };
+  $('#lock').onclick = () => { sbloccato = false; render(); };
+};
+function esportaCsv(l, conId) {
+  const vars = variabili().filter(va => conId || !va.campo.idf);
+  const ixKeys = [['nSintomi', 'indice_n_sintomi_B'], ['tlLav', 'indice_tempo_letto_lav_h'], ['tlLib', 'indice_tempo_letto_lib_h'], ['finestraLav', 'indice_24_25_lav_h'], ['finestraLib', 'indice_24_25_lib_h'], ['sonnoDesiderato', 'indice_sonno_desiderato_h'], ['bmi', 'indice_bmi']];
+  const head = ['id', 'codice', 'data', 'invio', ...vars.map(va => va.key), ...ixKeys.map(x => x[1])];
+  const q = v => { const t = v === null || v === undefined ? '' : Array.isArray(v) ? v.join(', ') : String(v); return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const rows = l.map(s => { const ix = indici(s.v); return [s.id, normCode(s.codice), s.data, s.invio, ...vars.map(va => valoreVar(s, va)), ...ixKeys.map(x => ix[x[0]] === null ? '' : String(ix[x[0]]).replace('.', ','))].map(q).join(';'); });
+  const legenda = ['variabile;descrizione', ...vars.map(va => `${va.key};${q(va.label)}`)].join('\r\n');
+  download(`anamnesi_${conId ? 'completo' : 'pseudonimizzato'}_${oggi()}.csv`, new Blob(['﻿' + [head.join(';'), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  setTimeout(() => download(`anamnesi_legenda_variabili.csv`, new Blob(['﻿' + legenda], { type: 'text/csv;charset=utf-8' })), 600);
+}
+
+/* ---------- età dalla data di nascita ---------- */
+function etaDa(nasc, rif) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(nasc || '')) return null;
+  const [y, m, d] = nasc.split('-').map(Number); const r = /^\d{4}-\d{2}-\d{2}$/.test(rif || '') ? rif : oggi(); const [ry, rm, rd] = r.split('-').map(Number);
+  let e = ry - y; if (rm < m || (rm === m && rd < d)) e--; return e >= 0 && e <= 120 ? e : null;
+}
+
+/* ---------- importazione dal paziente ---------- */
+async function importaPaziente(files) {
+  let n = 0, dup = 0; const err = [];
+  for (const f of files) {
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.tipo !== 'anamnesi-insonnia-paziente' || !d.scheda || !d.scheda.v) throw new Error('non è un file della scheda del paziente');
+      const p = d.scheda, cur = schede();
+      if (cur.some(x => x.origineId === p.id)) { dup++; continue; }
+      const s = { id: uid(), origineId: p.id, codice: p.codice || '', data: /^\d{4}-\d{2}-\d{2}$/.test(p.data || '') ? p.data : oggi(), invio: 'App paziente', createdAt: new Date().toISOString(), v: {} };
+      const ammessi = new Set(variabili().map(va => va.campo.id)); const ok = new Set(); SEZIONI.forEach(S => S.campi.forEach(c => { if (c.solo !== 'clinico') { ok.add(c.id); ok.add(c.id + '_nota'); ok.add(c.id + '_altro'); if (c.tipo === 'orari') ['_lav', '_lib'].forEach(x => ok.add(c.id + x)); if (c.tipo === 'dalleAlle') ['_dalle', '_alle'].forEach(x => ok.add(c.id + x)); } }));
+      Object.keys(p.v).forEach(k => { if (ok.has(k)) s.v[k] = p.v[k]; });
+      if (s.v.dataNascita && (s.v.eta === undefined || s.v.eta === '')) { const e = etaDa(s.v.dataNascita, s.data); if (e !== null) s.v.eta = e; }
+      putScheda(s); n++;
+    } catch (e) { err.push(`${f.name}: ${e.message}`); }
+  }
+  toast(`${n} ${n === 1 ? 'scheda importata' : 'schede importate'}${dup ? ` · ${dup} già presenti` : ''}`, 3500);
+  if (err.length) alert('Alcuni file non sono stati importati:\n' + err.join('\n'));
+  render();
+}
+
+/* ---------- export per il gestionale di fatturazione (.xls) ---------- */
+const GEST_COLONNE = ['pazienteID', 'pazienteNOME', 'pazienteCOGNOME', 'pazienteRAGIONESOCIALE', 'pazientePRIVATO', 'pazienteINDIRIZZO1', 'pazienteINDIRIZZO2', 'pazienteLOCALITA', 'pazientePROVINCIA', 'pazienteCAP', 'pazienteNAZIONE', 'pazienteCF', 'pazientePIVA', 'pazienteEMAIL', 'pazienteEMAILPEC', 'pazienteTELEFONO', 'pazienteOPPONETS', 'pazienteLUOGONASCITA', 'pazienteDATANASCITA', 'pazienteTELEFONO2', 'pazienteNOTE'];
+const soloCifre = x => /^\d+$/.test(x) && !/^0\d/.test(x);
+function rigaGestionale(s) {
+  const v = s.v, t = k => String(v[k] ?? '').trim();
+  const cf = t('cf').replace(/\s+/g, '').toUpperCase(), piva = t('piva').replace(/\s+/g, ''), rs = t('ragioneSociale');
+  const azienda = !!(rs || piva) && !t('cognome');
+  const mancano = [];
+  if (azienda) { if (!rs) mancano.push('ragione sociale'); if (!piva) mancano.push('partita IVA'); }
+  else { if (!t('cognome')) mancano.push('cognome'); if (!t('nome')) mancano.push('nome'); if (!cf) mancano.push('codice fiscale'); }
+  const id = azienda ? piva : cf;
+  const r = {
+    pazienteID: id && azienda && soloCifre(id) ? Number(id) : id,
+    pazienteNOME: azienda ? '' : t('nome'), pazienteCOGNOME: azienda ? '' : t('cognome'), pazienteRAGIONESOCIALE: azienda ? rs : '',
+    pazientePRIVATO: azienda ? 'n' : 's', pazienteINDIRIZZO1: t('residenza'), pazienteINDIRIZZO2: '', pazienteLOCALITA: t('localita'),
+    pazientePROVINCIA: t('provincia').toUpperCase(), pazienteCAP: soloCifre(t('cap')) ? Number(t('cap')) : t('cap'), pazienteNAZIONE: 'IT',
+    pazienteCF: cf, pazientePIVA: soloCifre(piva) ? Number(piva) : piva, pazienteEMAIL: t('mail'), pazienteEMAILPEC: '', pazienteTELEFONO: t('tel'),
+    pazienteOPPONETS: v.oppTS === 1 ? 's' : 'n', pazienteLUOGONASCITA: t('luogoNascita'), pazienteDATANASCITA: '', pazienteTELEFONO2: '', pazienteNOTE: '',
+  };
+  const dn = t('dataNascita'); if (/^\d{4}-\d{2}-\d{2}$/.test(dn)) { const [y, m, d] = dn.split('-').map(Number); r.pazienteDATANASCITA = Math.round(Date.UTC(y, m - 1, d) / 86400000) + 25569; } // numero seriale di data (nessuno scarto di fuso)
+  Object.keys(r).forEach(k => { if (r[k] === '') delete r[k]; }); // celle vuote davvero vuote, come nel file di esempio
+  return { r, mancano, azienda };
+}
+function esportaGestionale(lista) {
+  if (typeof XLSX === 'undefined') { alert('Libreria di esportazione non disponibile.'); return; }
+  const ok = [], saltate = [], avvisi = []; const visti = new Set();
+  lista.forEach(s => {
+    const { r, mancano, azienda } = rigaGestionale(s);
+    if (!r.pazienteID) { saltate.push(`${nomeScheda(s)}: manca ${mancano.join(', ') || 'l\'identificativo'}`); return; }
+    if (visti.has(String(r.pazienteID))) return; // stesso paziente: una sola riga
+    visti.add(String(r.pazienteID)); ok.push(r);
+    if (mancano.length) avvisi.push(`${nomeScheda(s)}: manca ${mancano.join(', ')}`);
+    else { const x = []; if (!r.pazienteINDIRIZZO1) x.push('indirizzo'); if (!r.pazienteLOCALITA) x.push('località'); if (!r.pazienteCAP) x.push('CAP'); if (!azienda && !r.pazienteDATANASCITA) x.push('data di nascita'); if (x.length) avvisi.push(`${nomeScheda(s)}: mancano ${x.join(', ')}`); }
+  });
+  if (!ok.length) { alert('Nessuna scheda esportabile.\n\n' + saltate.join('\n') + '\n\nPer ogni paziente servono cognome, nome e codice fiscale (oppure ragione sociale e partita IVA).'); return; }
+  const ws = XLSX.utils.json_to_sheet(ok, { header: GEST_COLONNE });
+  ok.forEach((r, i) => { const c = ws[XLSX.utils.encode_cell({ r: i + 1, c: GEST_COLONNE.indexOf('pazienteDATANASCITA') })]; if (c && c.t === 'n') c.z = 'dd/mm/yyyy'; });
+  ws['!cols'] = GEST_COLONNE.map(h => ({ wch: Math.max(12, h.length) }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Foglio1');
+  const arr = XLSX.write(wb, { bookType: 'biff8', type: 'array' });
+  condividiOScarica(`pazienti_gestionale_${oggi()}.xls`, new Blob([arr], { type: 'application/vnd.ms-excel' }), 'application/vnd.ms-excel');
+  const msg = `Esportate ${ok.length} ${ok.length === 1 ? 'riga' : 'righe'}.` + (saltate.length ? `\n\nNON esportate (dati mancanti):\n${saltate.join('\n')}` : '') + (avvisi.length ? `\n\nDa completare:\n${avvisi.join('\n')}` : '');
+  if (saltate.length || avvisi.length) setTimeout(() => alert(msg), 400); else toast(msg);
+}
+
+/* ---------- avvio ---------- */
+render();
+if (false && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<div class="copyright-mc" style="text-align:center;font-size:12px;line-height:1.4;color:#888;padding:18px 12px calc(18px + env(safe-area-inset-bottom));">&copy; 2026 Maurizio Ciampa</div>
+</body>
+</html>

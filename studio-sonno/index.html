@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Studio Sonno">
+<title>Studio Sonno</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root { --bg:#f5f3ee; --surface:#fff; --ink:#1d2a30; --muted:#5d6b71; --line:#dcd8cf; --accent:#1f4e5f; --accent-soft:#e3edf0; --gold:#f2c94c; --danger:#a33a32; --ok:#2f6b45; --ok-soft:#e4f1e8; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+button { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 9px 14px; border-radius: 9px; cursor: pointer; }
+button.sec { background: #fff; color: var(--accent); }
+button.ghost { background: transparent; border-color: rgba(255,255,255,.45); color: #fff; padding: 6px 11px; font-size: .9rem; }
+button:disabled { opacity: .5; }
+input { font: inherit; width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); }
+label { display: block; font-size: .85rem; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+
+/* accesso */
+#lock { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+.lockbox { width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.lockbox .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.lockbox .logo img { width: 48px; height: 48px; border-radius: 11px; }
+.lockbox h1 { font-size: 1.35rem; margin: 0; color: var(--accent); }
+.lockbox button { width: 100%; margin-top: 16px; padding: 12px; }
+.msg { color: var(--danger); min-height: 1.3em; font-size: .9rem; margin: 8px 0 0; }
+
+/* home */
+#home header { background: var(--accent); color: #fff; padding: calc(env(safe-area-inset-top) + 16px) 16px 18px; }
+#home header .in { max-width: 920px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+#home header img { width: 40px; height: 40px; border-radius: 9px; }
+#home header h1 { margin: 0; font-size: 1.35rem; }
+#home header small { opacity: .8; }
+#home header .sp { flex: 1; }
+#home main { max-width: 920px; margin: 0 auto; padding: 18px 16px 40px; }
+#home h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 22px 0 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.tile.big { border-color: var(--accent); background: linear-gradient(180deg, #fff, var(--accent-soft)); }
+.tile strong { font-size: 1.05rem; color: var(--accent); }
+.tile .d { color: var(--muted); font-size: .88rem; flex: 1; }
+.tile .acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.tile .acts button { flex: 1; padding: 8px 10px; }
+.foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 26px; align-items: center; }
+.foot .sp { flex: 1; }
+
+
+/* finestre */
+.modal { position: fixed; inset: 0; background: rgba(20,30,35,.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.modal .box { background: #fff; border-radius: 14px; padding: 20px; width: 100%; max-width: 360px; }
+.modal h3 { margin: 0 0 6px; color: var(--accent); }
+.modal .row { display: flex; gap: 8px; margin-top: 16px; }
+.modal .row button { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ACCESSO -->
+<div id="lock" hidden>
+  <div class="lockbox">
+    <div class="logo"><img src="icons/icon-192.png" alt=""><div><h1>Studio Sonno</h1><div class="muted" style="font-size:.9rem">Area riservata al clinico</div></div></div>
+    <p id="lkIntro" class="muted" style="margin:0"></p>
+    <label for="lkPin">PIN</label><input id="lkPin" type="password" inputmode="numeric" autocomplete="off">
+    <div id="lkPin2W" hidden><label for="lkPin2">Ripeti il PIN</label><input id="lkPin2" type="password" inputmode="numeric" autocomplete="off"></div>
+    <button id="lkGo" type="button"></button>
+    <p id="lkMsg" class="msg" role="status"></p>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" hidden>
+  <header><div class="in"><img src="icons/icon-192.png" alt=""><div><h1>Studio Sonno</h1><small>Questionari, diario del sonno, anamnesi e archivio degli esiti</small></div><div class="sp"></div><button class="ghost" id="hLock">Blocca</button></div></header>
+  <main>
+    <div class="grid" id="gArch"></div>
+    <h2>Questionari</h2>
+    <p class="muted" style="margin:-4px 0 12px;font-size:.88rem">«Apri» porta all'area clinico del test (punteggi, storico, report). «Fai compilare» passa il dispositivo al paziente: vede solo il questionario e per tornare qui serve il PIN.</p>
+    <div class="grid" id="gTest"></div>
+    <h2>Diario e anamnesi</h2>
+    <div class="grid" id="gAltro"></div>
+    <div class="foot"><span class="muted" style="font-size:.85rem">Blocco automatico dopo 15 minuti di inattività.</span><div class="sp"></div><button class="sec" id="hPin">Cambia PIN</button></div>
+  </main>
+</div>
+
+<!-- COMPILAZIONE DEL PAZIENTE IN CORSO -->
+<div id="pazView" hidden>
+  <div class="lockbox" style="margin:40px auto">
+    <div class="logo"><img src="icons/icon-192.png" alt=""><div><h1>Studio Sonno</h1><div class="muted" style="font-size:.9rem" id="pzTitle"></div></div></div>
+    <button id="pzBack" type="button">Torna alla compilazione</button>
+    <p class="muted" style="margin:18px 0 0;font-size:.9rem"><strong>Riservato al clinico:</strong> per terminare la modalità paziente inserisca il PIN.</p>
+    <label for="pzPin">PIN</label><input id="pzPin" type="password" inputmode="numeric" autocomplete="off">
+    <button id="pzEnd" type="button" class="sec">Termina e torna a Studio Sonno</button>
+    <p id="pzMsg" class="msg" role="status"></p>
+  </div>
+</div>
+
+<div id="modal" class="modal" hidden><div class="box" id="mBox"></div></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const KPIN = 'studioSonno.pin', KST = 'studioSonno.stato';
+const IDLE = 15 * 60000;
+
+/* Le app: cartella in apps/, nome, descrizione */
+const ARCHIVIO = { id: 'archivio', nome: 'Archivio Esiti', d: 'Pazienti, follow-up, report per paziente e per test, export Excel. Qui arrivano anche le compilazioni fatte nei test.' };
+const TEST = [
+  { id: 'dbas16', nome: 'DBAS-16', d: 'Credenze e atteggiamenti disfunzionali sul sonno' },
+  { id: 'psqi', nome: 'PSQI', d: 'Qualità del sonno (Pittsburgh)' },
+  { id: 'isi', nome: 'ISI', d: 'Gravità dell\'insonnia' },
+  { id: 'ess', nome: 'ESS', d: 'Sonnolenza diurna (Epworth)' },
+  { id: 'fss', nome: 'FSS', d: 'Gravità della fatica (Fatigue Severity Scale)' },
+  { id: 'shi', nome: 'SHI', d: 'Igiene del sonno' },
+  { id: 'rusated', nome: 'Ru-SATED', d: 'Salute del sonno multidimensionale' },
+  { id: 'meqr', nome: 'MEQr', d: 'Mattutinità-serotinità (cronotipo)' },
+  { id: 'msq', nome: 'MSQ', d: 'Mini Sleep Questionnaire' },
+  { id: 'psas', nome: 'PSAS', d: 'Attivazione prima del sonno' },
+  { id: 'qsd', nome: 'QSD', d: 'Questionario sui disturbi del sonno' },
+];
+const ALTRO = [
+  { id: 'diario', nome: 'Diario del sonno', d: 'Diario e calcolatore clinico (TST, SE, report PDF, prescrizione, invio del periodo all\'Archivio)' },
+  { id: 'anamnesi', nome: 'Scheda di anamnesi', d: 'Anamnesi per l\'insonnia, report PDF, CSV e invio all\'Archivio' },
+];
+const ALL = [ARCHIVIO, ...TEST, ...ALTRO];
+const byId = id => ALL.find(a => a.id === id);
+
+/* stato condiviso con le app (sessionStorage: dura finché l'app resta aperta) */
+const leggi = () => { try { return JSON.parse(sessionStorage.getItem(KST) || 'null'); } catch { return null; } };
+const scrivi = s => { try { s ? sessionStorage.setItem(KST, JSON.stringify(s)) : sessionStorage.removeItem(KST); } catch {} };
+const getPin = () => { try { return localStorage.getItem(KPIN); } catch { return null; } };
+async function hash(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('studio-sonno-pin:' + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sbloccato = () => { const s = leggi(); return !!s && s.modo === 'clinico' && s.sbloccato && Date.now() - (s.ultima || 0) < IDLE; };
+const blocca = () => scrivi({ modo: 'clinico', sbloccato: false });
+const tocca = () => { const s = leggi(); if (s && s.sbloccato) { s.ultima = Date.now(); scrivi(s); } };
+
+function show(v) { ['lock', 'home', 'pazView'].forEach(id => { $('#' + id).hidden = id !== v; }); }
+
+/* ---------- accesso ---------- */
+function viewLock() {
+  show('lock');
+  const set = !!getPin();
+  $('#lkIntro').textContent = set ? 'Inserisca il PIN per entrare.' : 'Primo accesso: scelga un PIN di almeno 4 cifre. Protegge punteggi, report e archivio di tutte le app.';
+  $('#lkPin2W').hidden = set; $('#lkGo').textContent = set ? 'Entra' : 'Imposta il PIN ed entra';
+  $('#lkPin').value = ''; $('#lkPin2').value = ''; $('#lkMsg').textContent = '';
+  setTimeout(() => $('#lkPin').focus(), 50);
+}
+async function doUnlock() {
+  if (!window.crypto || !crypto.subtle) { $('#lkMsg').textContent = 'Questo browser non consente la verifica del PIN da qui: apra Studio Sonno dal sito pubblicato (https).'; return; }
+  const p = $('#lkPin').value.trim(), set = getPin();
+  if (set) {
+    if (await hash(p) !== set) { $('#lkMsg').textContent = 'PIN non corretto.'; $('#lkPin').value = ''; $('#lkPin').focus(); return; }
+  } else {
+    if (!/^\d{4,}$/.test(p)) { $('#lkMsg').textContent = 'Il PIN deve avere almeno 4 cifre.'; return; }
+    if (p !== $('#lkPin2').value.trim()) { $('#lkMsg').textContent = 'I due PIN non coincidono.'; return; }
+    try { localStorage.setItem(KPIN, await hash(p)); } catch { $('#lkMsg').textContent = 'Impossibile salvare il PIN.'; return; }
+  }
+  scrivi({ modo: 'clinico', sbloccato: true, ultima: Date.now() }); viewHome();
+}
+$('#lkGo').onclick = doUnlock;
+['#lkPin', '#lkPin2'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doUnlock(); } }));
+
+/* ---------- pagina iniziale ---------- */
+function tile(a, big) {
+  const q = TEST.includes(a);
+  return `<div class="tile${big ? ' big' : ''}"><strong>${esc(a.nome)}</strong><div class="d">${esc(a.d)}</div>
+    <div class="acts"><button data-open="${a.id}">Apri</button>${q ? `<button class="sec" data-paz="${a.id}">Fai compilare</button>` : ''}</div></div>`;
+}
+function viewHome() {
+  show('home');
+  $('#gArch').innerHTML = tile(ARCHIVIO, true);
+  $('#gTest').innerHTML = TEST.map(a => tile(a)).join('');
+  $('#gAltro').innerHTML = ALTRO.map(a => tile(a)).join('');
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => apri(b.dataset.open));
+  document.querySelectorAll('[data-paz]').forEach(b => b.onclick = () => {
+    const a = byId(b.dataset.paz);
+    if (!confirm(`Avviare la compilazione di ${a.nome} per un paziente?\n\nIl paziente vedrà solo il questionario; per tornare a Studio Sonno servirà il PIN.`)) return;
+    scrivi({ modo: 'paziente', app: a.id, nuova: true });
+    location.href = `apps/${a.id}/index.html`;
+  });
+}
+function apri(id) {
+  if (!sbloccato()) return viewLock();
+  tocca(); location.href = `apps/${id}/index.html`;
+}
+$('#hLock').onclick = () => { blocca(); viewLock(); };
+
+/* ---------- modalità paziente: ritorno alla compilazione o termine con PIN ---------- */
+function viewPaz(s) {
+  show('pazView');
+  const a = byId(s.app);
+  $('#pzTitle').textContent = s.conclusa ? `Compilazione di ${a.nome} conclusa` : `Compilazione di ${a.nome} in corso`;
+  $('#pzBack').hidden = !!s.conclusa;
+  $('#pzPin').value = ''; $('#pzMsg').textContent = '';
+}
+$('#pzBack').onclick = () => { const s = leggi(); if (s && s.modo === 'paziente') location.href = `apps/${s.app}/index.html`; };
+async function termina() {
+  if (await hash($('#pzPin').value.trim()) !== getPin()) { $('#pzMsg').textContent = 'PIN non corretto.'; $('#pzPin').value = ''; return; }
+  scrivi({ modo: 'clinico', sbloccato: true, ultima: Date.now() }); viewHome();
+}
+$('#pzEnd').onclick = termina;
+$('#pzPin').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); termina(); } });
+
+/* ---------- cambio PIN ---------- */
+function modal(html, mount) { $('#mBox').innerHTML = html; $('#modal').hidden = false; mount && mount(); }
+function closeModal() { $('#modal').hidden = true; $('#mBox').innerHTML = ''; }
+$('#hPin').onclick = () => modal(`<h3>Cambia PIN</h3>
+  <label for="cOld">PIN attuale</label><input id="cOld" type="password" inputmode="numeric" autocomplete="off">
+  <label for="cNew">Nuovo PIN (almeno 4 cifre)</label><input id="cNew" type="password" inputmode="numeric" autocomplete="off">
+  <label for="cNew2">Ripeta il nuovo PIN</label><input id="cNew2" type="password" inputmode="numeric" autocomplete="off"><p id="cMsg" class="msg"></p>
+  <div class="row"><button class="sec" id="cNo">Annulla</button><button id="cOk">Salva</button></div>`, () => {
+  $('#cNo').onclick = closeModal;
+  $('#cOk').onclick = async () => {
+    if (await hash($('#cOld').value.trim()) !== getPin()) { $('#cMsg').textContent = 'PIN attuale non corretto.'; return; }
+    const n = $('#cNew').value.trim();
+    if (!/^\d{4,}$/.test(n)) { $('#cMsg').textContent = 'Il nuovo PIN deve avere almeno 4 cifre.'; return; }
+    if (n !== $('#cNew2').value.trim()) { $('#cMsg').textContent = 'I due PIN non coincidono.'; return; }
+    localStorage.setItem(KPIN, await hash(n)); closeModal(); alert('PIN aggiornato.');
+  };
+});
+
+/* ---------- inattività ---------- */
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, tocca, true));
+setInterval(() => { const s = leggi(); if (s && s.modo === 'clinico' && s.sbloccato && !sbloccato()) { blocca(); closeModal(); viewLock(); } }, 30000);
+
+/* ---------- avvio ---------- */
+(function start() {
+  const s = leggi();
+  if (location.hash === '#blocca') { history.replaceState(null, '', location.pathname); blocca(); return viewLock(); }
+  if (s && s.modo === 'paziente' && byId(s.app)) return viewPaz(s);
+  if (sbloccato()) { tocca(); return viewHome(); }
+  if (s && s.modo === 'clinico') blocca();
+  viewLock();
+})();
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<div class="copyright-mc" style="text-align:center;font-size:12px;line-height:1.4;color:#888;padding:18px 12px calc(18px + env(safe-area-inset-bottom));">&copy; 2026 Maurizio Ciampa</div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "MSQ · Mini Sleep Questionnaire",
+  "short_name": "MSQ",
+  "description": "Somministrazione del Mini Sleep Questionnaire: compilazione per il paziente",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ee",
+  "theme_color": "#1f4e5f",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

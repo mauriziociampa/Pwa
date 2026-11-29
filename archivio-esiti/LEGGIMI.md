@@ -1,0 +1,35 @@
+# Archivio Esiti
+
+PWA per il clinico: importa i file JSON esportati con le PWA dei questionari (DBAS-16, PSQI, ISI, ESS, FSS, SHI, MEQr, MSQ, PSAS, QSD, Ru-SATED), con la Scheda di anamnesi per l'insonnia e i diari del sonno (dal Calcolatore clinico, dal backup del Diario paziente o dal Convertitore dei diari Excel), calcola lo scoring, organizza le somministrazioni per paziente e timepoint, stampa i report ed esporta in Excel.
+
+## Pubblicazione
+Carica l'intera cartella su un hosting HTTPS (es. GitHub Pages, come le altre PWA) e apri `index.html`; da Safari/Chrome usa "Aggiungi a schermata Home" / "Installa". Funziona offline.
+
+I dati restano solo nel browser del dispositivo (IndexedDB): usa **Impostazioni → Scarica backup** regolarmente. Il backup contiene anche i nomi dei pazienti.
+
+## Flusso
+1. **Importa**: seleziona uno o più file `*_risposte` JSON. Il paziente viene abbinato dal codice (o creato); il timepoint viene proposto automaticamente (primo libero) e si può cambiare. I file già importati sono riconosciuti e non duplicati.
+2. **Pazienti**: scheda per paziente con andamento nel tempo; "Report paziente" stampa o salva in PDF.
+3. **Test**: tabella paziente × timepoint, statistiche descrittive, distribuzione per categoria; "Report test" stampa il report aggregato (solo codici); "Report sintetico" stampa in un unico PDF tutti i test con le categorie diagnostiche (n e %) e i dati chiave, per gruppo e per prima somministrazione, timepoint o tutte (`riepilogo.js`).
+4. **Esporta**: file .xlsx con fogli Legenda, Pazienti, Long, Wide e uno per test. I nomi non sono mai esportati.
+
+## Aggiungere un nuovo questionario
+1. Copia `tests/isi.js` in `tests/<nome>.js` e adatta: `id`, `name`, `fileTypes` (valore del campo `tipo` nei file della nuova PWA), `versions`, `items`, `scores`, `parse()`, `score()`, `reference`, eventuali `bands` o `threshold`.
+2. Aggiungi `<script src="tests/<nome>.js"></script>` in `index.html` (prima di `app.js`).
+3. Aggiungi `./tests/<nome>.js` all'elenco in `sw.js` e incrementa `VERSION`.
+
+Nessun'altra parte dell'app va modificata: import, report, statistiche ed Excel si adattano da soli.
+
+## Report sintetico
+`riepilogo.js` contiene la tabella `SINT`: per ogni test quali indicatori mostrare (categorie, dati numerici chiave, quote di pazienti oltre le soglie). Per aggiungere un test o cambiare gli indicatori basta modificare quella tabella; i test senza voce mostrano categoria e punteggio principale.
+
+## Pannelli trasversali
+Letture che combinano più test, in `pannelli/` (registrati con `registerPanel`, vedi `core.js`): compaiono nella scheda paziente, nel report paziente e, se previsto, come foglio in più dell'export Excel.
+- `pannelli/ess-fss.js` – **griglia sonnolenza × fatica**: abbina ESS e FSS dello stesso timepoint (o, senza timepoint, entro 7 giorni) e le colloca in quattro quadranti (ESS > 10; FSS-9 ≥ 4), con la traiettoria nel tempo. Foglio Excel `ESS_x_FSS`.
+
+I punteggi vengono sempre ricalcolati dalle risposte grezze: se correggi lo scoring di un modulo, l'archivio si aggiorna di conseguenza.
+
+## Forma ridotta e confronto con la completa (`ridotta.js`)
+- **Importazione**: i file delle PWA compilati in forma ridotta (`"forma": "ridotta"`: ISI 5 voci, ESS 5, SHI 9, DBAS-16 10, PSAS 8, PSQI 8 domande) vengono accettati. Il punteggio è una **stima** del punteggio completo (somma delle voci × pendenza + intercetta); le sottoscale non sono calcolabili e restano vuote. Le stime compaiono con la nota «FORMA RIDOTTA».
+- **Scheda «Forma ridotta»**: per ogni test calcola, per le somministrazioni complete, ciò che avrebbe dato la forma ridotta con le stesse risposte, e riassume lo scostamento (ridotta − completa): medie, limiti di concordanza 95%, errore assoluto medio, r, concordanza di fascia e di soglia clinica, κ, sensibilità e specificità. Filtro per timepoint, dettaglio per paziente, esportazione Excel (fogli Legenda, Riepilogo, Dettaglio).
+- Voci e coefficienti stanno in `RID_SPEC` (in cima a `ridotta.js`); derivano da circa 150 pazienti e **non sono ancora validati su un campione indipendente**: il confronto sui dati dell'archivio serve proprio a verificarli.

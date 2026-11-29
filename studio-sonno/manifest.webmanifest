@@ -1,0 +1,15 @@
+{
+  "name": "Studio Sonno",
+  "short_name": "Studio Sonno",
+  "description": "Questionari sul sonno, diario del sonno, scheda di anamnesi e archivio degli esiti in un'unica app per il clinico",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ee",
+  "theme_color": "#1f4e5f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><script src="../../studio-ponte.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ESS">
+<title>ESS · Scala di Epworth – Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root {
+  --bg: #f5f3ee; --surface: #fff; --ink: #1d2a30; --muted: #5d6b71; --line: #dcd8cf;
+  --accent: #1f4e5f; --accent-soft: #e3edf0; --warn: #b5641c; --warn-soft: #fbeee0;
+  --danger: #a33a32; --ok: #2f6b45; --ok-soft: #e4f1e8; --radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+h1 { font-size: 1.35rem; margin: 0 0 .3rem; }
+h2 { font-size: 1.1rem; margin: 1.4rem 0 .6rem; }
+h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
+.sub, .muted { color: var(--muted); }
+.sub { margin: 0 0 1rem; }
+header { background: var(--accent); color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 16px 0; position: sticky; top: 0; z-index: 10; }
+.brand { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.brand img { width: 30px; height: 30px; border-radius: 7px; }
+.brand small { display: block; opacity: .75; font-size: .78rem; }
+nav { display: flex; gap: 2px; max-width: 760px; margin: 10px auto 0; overflow-x: auto; scrollbar-width: none; }
+nav a { color: #fff; opacity: .8; text-decoration: none; padding: 9px 13px; border-radius: 8px 8px 0 0; white-space: nowrap; font-size: .93rem; }
+nav a.active { background: var(--bg); color: var(--accent); opacity: 1; font-weight: 600; }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px calc(env(safe-area-inset-bottom) + 40px); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.spacer { flex: 1; }
+button, .btn { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+button.secondary, .btn.secondary { background: var(--surface); color: var(--accent); }
+button.danger { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+button.small { padding: 5px 10px; font-size: .88rem; border-radius: 8px; }
+button.block { width: 100%; }
+button:disabled { opacity: .4; cursor: default; }
+input, select { font: inherit; color: var(--ink); padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; width: 100%; }
+label.f { display: flex; flex-direction: column; gap: 5px; font-size: .9rem; color: var(--muted); }
+.instr { background: var(--accent-soft); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 14px 10px; margin-bottom: 10px; }
+.item.missing { border-color: var(--warn); box-shadow: 0 0 0 2px var(--warn-soft); }
+.item .q { font-weight: 600; margin-bottom: 10px; display: flex; gap: 8px; }
+.item .q span.n { color: var(--muted); font-weight: 500; min-width: 1.4em; }
+.opts { display: grid; gap: 6px; }
+.opt { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.opt input { width: auto; margin: 0; accent-color: var(--accent); transform: scale(1.15); }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt b { min-width: 1em; color: var(--accent); }
+.progress { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 6px 0 14px; }
+.progress div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+.done { text-align: center; padding: 26px 16px; }
+.done .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); font-size: 30px; line-height: 56px; margin: 0 auto 10px; }
+.stack { display: grid; gap: 8px; max-width: 360px; margin: 16px auto 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: #faf9f6; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.click { cursor: pointer; } tr.click:hover { background: var(--accent-soft); }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: .8rem; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.badge.b1 { background: var(--ok-soft); color: var(--ok); }
+.badge.b2 { background: #f6f1dc; color: #7a6312; }
+.badge.b3 { background: var(--warn-soft); color: var(--warn); }
+.badge.b4 { background: #f7dcd8; color: var(--danger); }
+.empty { text-align: center; color: var(--muted); padding: 30px 12px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; }
+.modal { position: fixed; inset: 0; background: rgba(20,30,35,.45); z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 5vh 12px; overflow-y: auto; }
+.modal[hidden] { display: none; }
+.modal-box { background: var(--surface); border-radius: 14px; padding: 20px; width: 100%; max-width: 600px; position: relative; }
+.modal-close { position: absolute; right: 8px; top: 6px; background: transparent; border: 0; color: var(--muted); font-size: 1.6rem; padding: 2px 8px; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 60; max-width: 90vw; }
+.chart { width: 100%; max-width: 560px; height: auto; display: block; }
+#print-area { display: none; }
+@media print {
+  @page { size: A4; margin: 15mm 14mm; }
+  body { background: #fff; font-size: 10.5pt; }
+  header, main, .modal, .toast { display: none !important; }
+  #print-area { display: block; }
+  .rep h1 { font-size: 16pt; margin: 0; }
+  .rep h2 { font-size: 12pt; margin: 14pt 0 5pt; border-bottom: 1px solid #999; padding-bottom: 2pt; }
+  .rep .head { display: flex; justify-content: space-between; border-bottom: 2px solid #1f4e5f; padding-bottom: 6pt; margin-bottom: 8pt; }
+  .rep .meta { font-size: 9pt; color: #444; text-align: right; }
+  .rep table { font-size: 9.5pt; }
+  .rep th, .rep td { padding: 3pt 5pt; border-bottom: .5pt solid #bbb; }
+  .rep th { background: #eee !important; color: #000; text-transform: none; letter-spacing: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rep tr { break-inside: avoid; }
+  .rep .chart { max-width: 120mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rep .small { font-size: 8.5pt; color: #555; }
+  .rep .foot { margin-top: 14pt; font-size: 8pt; color: #666; border-top: .5pt solid #bbb; padding-top: 4pt; }
+  .rep .pb { break-before: page; }
+}
+.tag-studio{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#f2c94c;color:#3a2c00;font-size:.68em;font-weight:700;letter-spacing:.02em;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icons/icon-192.png" alt=""><div><strong>ESS · Scala di Epworth<!--@clinico--><span class="tag-studio">Studio</span><!--@/clinico--></strong><small>Sonnolenza diurna</small></div></div>
+  <nav id="nav">
+    <a href="#compila" data-r="compila">Compila</a>
+    <a href="#storico" data-r="storico">Le mie compilazioni</a>
+    <!--@clinico--><a href="#clinico" data-r="clinico">Area clinico</a><!--@/clinico-->
+  </nav>
+</header>
+<main id="view"></main>
+<div id="modal" class="modal" hidden><div class="modal-box"><button class="modal-close" aria-label="Chiudi">×</button><div id="modal-body"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+<div id="print-area"></div>
+
+<!--@clinico--><script src="../../vendor/jspdf.umd.min.js"></script><!--@/clinico-->
+<script>
+'use strict';
+/* ============================================================
+   CONTENUTI DEL QUESTIONARIO
+   Testi della versione italiana riportata in Palagini, «Misurare il sonno.
+   Repertorio delle scale di valutazione dei disturbi del sonno», p. 100.
+   ============================================================ */
+const ISTRUZIONI = `La domanda si riferisce alle usuali abitudini di vita nell'ultimo periodo. Qualora non si sia trovato di recente in alcune delle situazioni elencate sotto, provi ad immaginare come si sentirebbe. Usi la seguente scala per scegliere il punteggio più adatto ad ogni situazione.`;
+const DOMANDA = 'Che probabilità ha di appisolarsi o di addormentarsi nelle seguenti situazioni, indipendentemente dalla sensazione di stanchezza?';
+const LETTERE = 'abcdefgh';
+const ITEMS = [
+  'Seduto mentre leggo',
+  'Guardando la TV',
+  'Seduto, inattivo in un luogo pubblico (a teatro, ad una conferenza)',
+  'Passeggero in automobile, per un\'ora senza sosta',
+  'Sdraiato per riposare nel pomeriggio, quando ne ho l\'occasione',
+  'Seduto mentre parlo con qualcuno',
+  'Seduto tranquillamente dopo pranzo, senza avere bevuto alcolici',
+  'In automobile, fermo per pochi minuti nel traffico',
+];
+/* Forma ridotta: 5 situazioni su 8 (a, b, d, e, g), voci 0-based */
+const FORMA_RIDOTTA = [0, 1, 3, 4, 6];
+const inForma = (forma, i) => forma !== 'ridotta' || FORMA_RIDOTTA.includes(i);
+const posForma = (forma, i) => forma === 'ridotta' ? FORMA_RIDOTTA.indexOf(i) : i;
+const nForma = forma => forma === 'ridotta' ? FORMA_RIDOTTA.length : ITEMS.length;
+const RISPOSTE = [
+  'Non mi addormento mai',
+  'Ho qualche probabilità di addormentarmi',
+  'Ho una discreta probabilità di addormentarmi',
+  'Ho un\'alta probabilità di addormentarmi',
+];
+/*@clinico*/
+/* Interpretazione (Johns, 1991; cut-off > 10 per sonnolenza diurna eccessiva) */
+const FASCE = [
+  { max: 10, label: 'Sonnolenza diurna nella norma', cls: 'b1' },
+  { max: 12, label: 'Sonnolenza diurna eccessiva lieve', cls: 'b2' },
+  { max: 15, label: 'Sonnolenza diurna eccessiva moderata', cls: 'b3' },
+  { max: 24, label: 'Sonnolenza diurna eccessiva grave', cls: 'b4' },
+];
+const RIFERIMENTI = 'Punteggio totale = somma degli 8 item (0–24). Interpretazione secondo Johns (1991): 0–10 nella norma; 11–12 sonnolenza eccessiva lieve; 13–15 moderata; 16–24 grave. Testi italiani: Palagini, «Misurare il sonno». Validazione italiana: Vignatelli et al. (2003), Neurol Sci 23:295–300.';
+/*@/clinico*/
+
+/* Formato del file inviato al clinico: lo stesso delle PWA DBAS-16, PSQI e ISI */
+const FILE_TIPO = 'ess-risposte', FILE_VERSIONE = 1;
+
+/* ============================================================
+   ARCHIVIO LOCALE
+   ============================================================ */
+const K = { patient: 'ess.paziente.compilazioni', code: 'ess.paziente.codice', draft: 'ess.paziente.bozza', clin: 'ess.clinico.registrazioni', pin: 'ess.clinico.pin', settings: 'ess.clinico.impostazioni' };
+function load(key, def) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch { return def; } }
+function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch { toast('Impossibile salvare sul dispositivo'); return false; } }
+
+/* ============================================================
+   UTILITÀ
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmtDate = iso => new Date(iso).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const fmtDT = iso => new Date(iso).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const isoDay = iso => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const safe = s => String(s).trim().replace(/[^\w-]+/g, '_') || 'paziente';
+function toast(m, ms = 2600) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+function openModal(html, mount) { $('#modal-body').innerHTML = html; $('#modal').hidden = false; mount && mount($('#modal-body')); }
+function closeModal() { $('#modal').hidden = true; $('#modal-body').innerHTML = ''; }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.classList.contains('modal-close')) closeModal(); });
+function download(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/*@clinico*/
+/* ---------- Scoring (usato solo nell'area clinico) ---------- */
+function score(answers) {
+  const tot = answers.reduce((s, v) => s + v, 0);
+  const f = FASCE.find(x => tot <= x.max);
+  return { totale: tot, categoria: f.label, cls: f.cls };
+}
+
+/* ---------- Forma ridotta: stima del punteggio completo ----------
+   Voci mantenute scelte su un campione clinico di circa 150 pazienti (r con il totale completo ≥ 0,95, validazione incrociata);
+   conversione lineare: totale stimato = pendenza × somma delle voci mantenute + intercetta. Da confermare su un campione indipendente. */
+const FR_CONV = { a: 1.203, b: -0.370, lo: 0, hi: 24 };
+const isRid = r => !!r && r.forma === 'ridotta';
+const frSomma = ans => FORMA_RIDOTTA.reduce((s, i) => s + ans[i], 0);
+const frStima = ans => Math.round(Math.min(FR_CONV.hi, Math.max(FR_CONV.lo, FR_CONV.a * frSomma(ans) + FR_CONV.b)));
+const fasciaDi = t => FASCE.find(x => t <= x.max);
+function S(r) {   // punteggio di una registrazione: stima se compilata in forma ridotta
+  if (isRid(r)) { const t = frStima(r.answers), f = fasciaDi(t); return { totale: t, categoria: f.label, cls: f.cls, stima: true }; }
+  return score(r.answers);
+}
+function frConfronto(r) {   // per una compilazione completa: che cosa avrebbe dato la forma ridotta
+  if (isRid(r)) return null;
+  const c = score(r.answers), st = frStima(r.answers), f = fasciaDi(st);
+  return { somma: frSomma(r.answers), stima: st, completo: c.totale, diff: st - c.totale, classeRid: f.label, classeCompl: c.categoria, stessa: f.label === c.categoria, soglia: (st > 10) === (c.totale > 10) };
+}
+const frBlocco = r => { const c = frConfronto(r); if (!c) return ''; return `<h3>Confronto con la forma ridotta</h3>
+    <p class="muted" style="font-size:.88rem;margin-top:0">Che cosa avrebbe dato la forma ridotta (${FORMA_RIDOTTA.length} situazioni su ${ITEMS.length}) con le stesse risposte.</p>
+    <dl class="kv"><dt>Somma delle ${FORMA_RIDOTTA.length} voci</dt><dd>${c.somma}</dd><dt>Totale stimato</dt><dd><strong>${c.stima}</strong> (completo: ${c.completo}; scostamento ${c.diff > 0 ? '+' : ''}${c.diff})</dd><dt>Classe</dt><dd>${esc(c.classeRid)} — ${c.stessa ? 'concorde con la forma completa' : 'DIVERSA dalla forma completa (' + esc(c.classeCompl) + ')'}</dd><dt>Soglia &gt; 10</dt><dd>${c.soglia ? 'concorde' : 'DISCORDE'} (stima ${c.stima > 10 ? 'sopra' : 'sotto'} soglia, completo ${c.completo > 10 ? 'sopra' : 'sotto'})</dd></dl>`; };
+function validRecord(r) {
+  if (!r || typeof r !== 'object') throw new Error('record mancante');
+  if (!String(r.code ?? '').trim()) throw new Error('codice paziente mancante');
+  if (!r.completedAt || isNaN(new Date(r.completedAt))) throw new Error('data di compilazione non valida');
+  if (!Array.isArray(r.answers) || r.answers.length !== ITEMS.length) throw new Error(`attese ${ITEMS.length} risposte`);
+  const rid = r.forma === 'ridotta';
+  r.answers.forEach((v, i) => {
+    if (rid && !FORMA_RIDOTTA.includes(i)) { if (v !== null) throw new Error(`forma ridotta: la voce ${i + 1} dovrebbe essere vuota`); return; }
+    if (!Number.isInteger(v) || v < 0 || v > 3) throw new Error(`risposta all'item ${i + 1} non valida`);
+  });
+  const out = { id: String(r.id || uid()), code: normCode(r.code), completedAt: r.completedAt, answers: r.answers.slice() };
+  if (rid) out.forma = 'ridotta';
+  return out;
+}
+
+/*@/clinico*/
+/* ============================================================
+   ROUTER
+   ============================================================ */
+let clinUnlocked = !!(window.StudioPonte && StudioPonte.clinico);
+const routes = {};
+function render() {
+  const r = (location.hash.slice(1) || 'compila').split('/')[0];
+  $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.r === r));
+  (routes[r] || routes.compila)();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', render);
+/* toccare la scheda già attiva la ricarica (es. per iniziare una nuova compilazione) */
+$$('#nav a').forEach(a => a.addEventListener('click', () => { if (location.hash === a.getAttribute('href')) render(); }));
+
+/* ============================================================
+   SEZIONE PAZIENTE – COMPILAZIONE
+   ============================================================ */
+routes.compila = () => {
+  const draft = load(K.draft, null);
+  const code = load(K.code, '');
+  if (!draft) {
+    $('#view').innerHTML = `
+      <h1>Scala di sonnolenza di Epworth</h1>
+      <p class="sub">Il questionario richiede circa 2 minuti. Al termine potrà inviare le risposte al suo clinico.</p>
+      <div class="card">
+        <label class="f">Codice paziente (fornito dal clinico)<input id="code" autocomplete="off" autocapitalize="characters" value="${esc(code)}" placeholder="es. P001"></label>
+        <label class="f" style="margin-top:10px">Versione del questionario (come indicato dal clinico)<select id="forma"><option value="completa">Completa (8 situazioni)</option><option value="ridotta">Ridotta (5 situazioni)</option></select></label>
+        <button class="block" id="start" style="margin-top:14px">Inizia</button>
+      </div>`;
+    $('#start').onclick = () => {
+      const c = normCode($('#code').value);
+      if (!c) { toast('Inserisca il codice ricevuto dal clinico'); $('#code').focus(); return; }
+      save(K.code, c); save(K.draft, { code: c, forma: $('#forma').value, answers: Array(ITEMS.length).fill(null) }); render();
+    };
+    { const q = new URLSearchParams(location.search).get('forma'); if (q === 'ridotta' || q === 'completa') $('#forma').value = q; }
+    $('#code').onkeydown = e => { if (e.key === 'Enter') $('#start').click(); };
+    return;
+  }
+  const answered = () => draft.answers.filter(v => v !== null).length;
+  $('#view').innerHTML = `
+    <div class="row"><h1>Questionario</h1><div class="spacer"></div><span class="muted">Codice: <strong>${esc(draft.code)}</strong></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="instr"><p style="margin:.2rem 0">${esc(ISTRUZIONI)}</p><p style="margin:.6rem 0 .1rem"><strong>${esc(DOMANDA)}</strong></p></div>
+    ${ITEMS.map((t, i) => !inForma(draft.forma, i) ? '' : `<div class="item" id="it${i}"><div class="q"><span class="n">${LETTERE[posForma(draft.forma, i)]}.</span><span>${esc(t)}</span></div>
+      <div class="opts">${RISPOSTE.map((r, v) => `<label class="opt ${draft.answers[i] === v ? 'sel' : ''}"><input type="radio" name="q${i}" value="${v}" ${draft.answers[i] === v ? 'checked' : ''}><b>${v}</b><span>${esc(r)}</span></label>`).join('')}</div></div>`).join('')}
+    <div class="row" style="margin-top:16px"><button class="secondary" id="cancel">Annulla</button><div class="spacer"></div><button id="finish">Concludi</button></div>`;
+  const upd = () => { $('#bar').style.width = `${answered() / nForma(draft.forma) * 100}%`; };
+  upd();
+  $$('.opt input').forEach(inp => inp.onchange = () => {
+    const i = +inp.name.slice(1);
+    draft.answers[i] = +inp.value; save(K.draft, draft);
+    $$(`#it${i} .opt`).forEach(o => o.classList.toggle('sel', o.contains(inp)));
+    $(`#it${i}`).classList.remove('missing'); upd();
+    let j = i + 1; while (j < ITEMS.length && !inForma(draft.forma, j)) j++;
+    const next = $(`#it${j}`);
+    if (next && draft.answers[j] === null) setTimeout(() => next.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+  });
+  $('#cancel').onclick = () => { if (confirm('Annullare la compilazione? Le risposte date finora andranno perse.')) { localStorage.removeItem(K.draft); render(); } };
+  $('#finish').onclick = () => {
+    const miss = draft.answers.map((v, i) => v === null && inForma(draft.forma, i) ? i : -1).filter(i => i >= 0);
+    if (miss.length) {
+      miss.forEach(i => $(`#it${i}`).classList.add('missing'));
+      $(`#it${miss[0]}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast(`Manca la risposta ${miss.length === 1 ? 'a una situazione' : `a ${miss.length} situazioni`}`); return;
+    }
+    const rec = { id: uid(), code: draft.code, completedAt: new Date().toISOString(), answers: draft.answers.slice() };
+    if (draft.forma === 'ridotta') rec.forma = 'ridotta';
+    const list = load(K.patient, []); list.push(rec);
+    if (!save(K.patient, list)) return;
+    localStorage.removeItem(K.draft);
+    showDone(rec);
+  };
+};
+
+function showDone(rec) {
+  $('#toast').hidden = true;
+  $('#view').innerHTML = `
+    <div class="card done"><div class="tick">✓</div><h1>Grazie, compilazione completata</h1>
+      <p class="muted">Compilato il ${fmtDT(rec.completedAt)} · codice ${esc(rec.code)}</p>
+      <p>Ora invii il file con le risposte al suo clinico, nel modo concordato (email, messaggio…).</p>
+      <div class="stack"><button id="send">Invia al clinico</button><button class="secondary" id="dl">Scarica il file</button><a class="btn secondary" href="#storico">Le mie compilazioni</a></div></div>`;
+  $('#send').onclick = () => sendRecord(rec);
+  $('#dl').onclick = () => downloadRecord(rec);
+}
+
+/* ---------- File per il clinico ---------- */
+const fileName = rec => `ess_${safe(rec.code)}_${isoDay(rec.completedAt)}.json`;
+const fileBlob = rec => new Blob([JSON.stringify({ tipo: FILE_TIPO, versione: FILE_VERSIONE, record: rec }, null, 2)], { type: 'application/json' });
+function downloadRecord(rec) { download(fileName(rec), fileBlob(rec)); markSent(rec.id); }
+async function sendRecord(rec) {
+  const file = new File([fileBlob(rec)], fileName(rec), { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Questionario ESS', text: `Questionario ESS – codice ${rec.code}` }); markSent(rec.id); }
+    catch (e) { if (e.name !== 'AbortError') downloadRecord(rec); }
+  } else downloadRecord(rec);
+}
+function markSent(id) { const l = load(K.patient, []); const r = l.find(x => x.id === id); if (r) { r.sentAt = new Date().toISOString(); save(K.patient, l); } }
+
+/* ============================================================
+   SEZIONE PAZIENTE – STORICO (senza punteggi)
+   ============================================================ */
+routes.storico = () => {
+  const list = load(K.patient, []).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  $('#view').innerHTML = `
+    <h1>Le mie compilazioni</h1>
+    <p class="sub">Da qui può inviare di nuovo il file al clinico. I punteggi sono calcolati solo dal clinico.</p>
+    ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Data</th><th>Codice</th><th>Stato</th><th></th></tr></thead><tbody>
+      ${list.map(r => `<tr data-id="${r.id}"><td>${fmtDT(r.completedAt)}</td><td>${esc(r.code)}</td><td>${r.sentAt ? `<span class="badge b1">inviato</span>` : `<span class="badge b3">da inviare</span>`}</td>
+      <td class="num" style="white-space:nowrap"><button class="small send">Invia</button> <button class="small secondary del" aria-label="Elimina">✕</button></td></tr>`).join('')}
+      </tbody></table></div>` : `<div class="card empty">Nessuna compilazione salvata su questo dispositivo.<br><br><a class="btn" href="#compila">Compila il questionario</a></div>`}`;
+  $$('tr[data-id]').forEach(tr => {
+    const rec = list.find(r => r.id === tr.dataset.id);
+    $('.send', tr).onclick = () => sendRecord(rec).then(() => setTimeout(render, 300));
+    $('.del', tr).onclick = () => {
+      if (!confirm(`Eliminare dal dispositivo la compilazione del ${fmtDT(rec.completedAt)}?${rec.sentAt ? '' : '\nNon risulta ancora inviata al clinico.'}`)) return;
+      save(K.patient, load(K.patient, []).filter(r => r.id !== rec.id)); render();
+    };
+  });
+};
+
+const normCode = c => String(c ?? '').trim().toUpperCase();
+/*@clinico*/
+/* ============================================================
+   AREA CLINICO – accesso con PIN
+   ============================================================ */
+async function hash(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ess-pin:' + s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+routes.clinico = () => {
+  if (clinUnlocked) return clinHome();
+  const pinSet = !!load(K.pin, null);
+  $('#view').innerHTML = `
+    <h1>Area clinico</h1>
+    <p class="sub">${pinSet ? 'Inserisca il PIN per accedere ai punteggi.' : 'Primo accesso: scelga un PIN (almeno 4 cifre) per proteggere quest\'area.'}</p>
+    <div class="card" style="max-width:360px">
+      <label class="f">PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>
+      ${pinSet ? '' : `<label class="f" style="margin-top:10px">Ripeta il PIN<input id="pin2" type="password" inputmode="numeric" autocomplete="off"></label>`}
+      <button class="block" id="go" style="margin-top:14px">${pinSet ? 'Entra' : 'Imposta PIN ed entra'}</button>
+    </div>
+    <p class="muted" style="font-size:.85rem">Quest'area serve al clinico per importare i file ricevuti dai pazienti e calcolare i punteggi. Se è un paziente, usi le sezioni «Compila» e «Le mie compilazioni».</p>`;
+  const go = async () => {
+    const p = $('#pin').value.trim();
+    if (pinSet) {
+      if (await hash(p) === load(K.pin, null)) { clinUnlocked = true; render(); } else { toast('PIN non corretto'); $('#pin').value = ''; }
+    } else {
+      if (!/^\d{4,}$/.test(p)) { toast('Il PIN deve avere almeno 4 cifre'); return; }
+      if (p !== $('#pin2').value.trim()) { toast('I due PIN non coincidono'); return; }
+      save(K.pin, await hash(p)); clinUnlocked = true; render();
+    }
+  };
+  $('#go').onclick = go;
+  $$('#view input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
+};
+
+/* ============================================================
+   AREA CLINICO – registrazioni, scoring, report, CSV
+   ============================================================ */
+const clinList = () => load(K.clin, []).map(r => ({ ...r, code: normCode(r.code) })).sort((a, b) => a.code.localeCompare(b.code, 'it', { numeric: true }) || a.completedAt.localeCompare(b.completedAt));
+function clinHome() {
+  const list = clinList();
+  const codes = [...new Set(list.map(r => r.code))];
+  const local = load(K.patient, []).filter(r => !list.some(x => x.id === r.id));
+  $('#view').innerHTML = `
+    <div class="row"><h1>Area clinico</h1><div class="spacer"></div><button class="small secondary" id="lock">Esci</button></div>
+    <p class="sub">${list.length} compilazioni · ${codes.length} pazienti</p>
+    <div class="card">
+      <div class="row">
+        <label class="btn">Importa file dei pazienti<input type="file" id="imp" accept=".json,application/json" multiple hidden></label>
+        <div class="spacer"></div>
+        <button class="secondary" id="csvOut" ${list.length ? '' : 'disabled'}>Esporta CSV</button>
+        <label class="btn secondary">Importa CSV<input type="file" id="csvIn" accept=".csv,text/csv" hidden></label>
+      </div>
+    </div>
+    ${local.length ? `<div class="card" style="border-color:var(--warn);background:var(--warn-soft)"><div class="row"><div style="flex:1;min-width:200px"><strong>${local.length} ${local.length === 1 ? 'compilazione fatta' : 'compilazioni fatte'} su questo dispositivo non ancora ${local.length === 1 ? 'importata' : 'importate'}</strong><br><span class="muted" style="font-size:.88rem">Per esempio se il paziente ha compilato qui, in studio.</span></div><button id="impLocal">Importa</button></div></div>` : ''}
+    ${list.length ? `
+    <div class="row" style="margin-bottom:10px"><select id="filt" style="max-width:260px"><option value="">Tutti i pazienti</option>${codes.map(c => `<option>${esc(c)}</option>`).join('')}</select><div class="spacer"></div><button id="repP">Report PDF paziente</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Codice</th><th>Data e interpretazione</th><th class="num">Totale</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="muted" style="font-size:.82rem">${esc(RIFERIMENTI)}</p>` : `<div class="card empty">Nessuna compilazione importata.<br>Importi i file .json ricevuti dai pazienti.</div>`}
+    <div class="card" style="margin-top:20px"><h3 style="margin-top:0">Impostazioni</h3>
+      <div class="row" style="align-items:flex-end">
+        <label class="f" style="flex:1;min-width:200px">Struttura / clinico (intestazione dei report)<input id="hdr" value="${esc(load(K.settings, {}).intestazione || '')}"></label>
+        <button class="secondary" id="hdrSave">Salva</button>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="secondary small" id="chPin">Cambia PIN</button><button class="danger small" id="wipe" ${list.length ? '' : 'disabled'}>Cancella tutte le registrazioni</button></div>
+    </div>`;
+  $('#lock').onclick = () => { clinUnlocked = false; location.hash = 'compila'; };
+  $('#imp').onchange = async e => { const fl = [...e.target.files]; e.target.value = ''; await importJson(fl); };
+  if (local.length) $('#impLocal').onclick = () => {
+    const l = load(K.clin, []); let n = 0;
+    for (const raw of local) { try { const r = validRecord(raw); if (!l.some(x => x.id === r.id)) { r.importedAt = new Date().toISOString(); r.fileName = 'questo dispositivo'; l.push(r); n++; } } catch { } }
+    save(K.clin, l); render(); toast(`Importate ${n} compilazioni`);
+  };
+  $('#csvIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await importCsv(f); };
+  if (list.length) {
+    $('#csvOut').onclick = exportCsv;
+    const draw = () => {
+      const c = $('#filt').value;
+      $('#rows').innerHTML = list.filter(r => !c || r.code === c).map(r => { const s = S(r); return `<tr class="click" data-id="${r.id}"><td><strong>${esc(r.code)}</strong></td><td>${fmtDT(r.completedAt)}<br><span class="badge ${s.cls}" style="white-space:normal">${esc(s.categoria)}</span></td><td class="num"><strong style="font-size:1.1rem">${s.totale}</strong></td></tr>`; }).join('');
+      $$('#rows tr').forEach(tr => tr.onclick = () => detail(tr.dataset.id));
+    };
+    $('#filt').onchange = draw; draw();
+    $('#repP').onclick = () => {
+      const c = $('#filt').value || (codes.length === 1 ? codes[0] : '');
+      if (!c) { toast('Scelga prima il paziente dal menu'); $('#filt').focus(); return; }
+      printPatient(c);
+    };
+  }
+  $('#hdrSave').onclick = () => { save(K.settings, { ...load(K.settings, {}), intestazione: $('#hdr').value }); toast('Salvato'); };
+  $('#chPin').onclick = () => { if (confirm('Impostare un nuovo PIN? Le registrazioni restano invariate.')) { localStorage.removeItem(K.pin); clinUnlocked = false; render(); } };
+  $('#wipe').onclick = () => { if (prompt('Per cancellare tutte le registrazioni dell\'area clinico scriva CANCELLA') === 'CANCELLA') { save(K.clin, []); render(); } };
+}
+
+async function importJson(files) {
+  const list = load(K.clin, []); let added = 0, dup = 0; const errs = [];
+  for (const f of files) {
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.tipo !== FILE_TIPO) throw new Error(d.tipo ? `è un file «${d.tipo}», non della ESS` : 'formato non riconosciuto');
+      if (d.versione !== FILE_VERSIONE) throw new Error(`versione ${d.versione} non supportata`);
+      const recs = Array.isArray(d.records) ? d.records : [d.record];
+      for (const raw of recs) {
+        const r = validRecord(raw);
+        if (list.some(x => x.id === r.id)) { dup++; continue; }
+        r.importedAt = new Date().toISOString(); r.fileName = f.name;
+        list.push(r); added++;
+      }
+    } catch (e) { errs.push(`${f.name}: ${e.message}`); }
+  }
+  save(K.clin, list); render();
+  if (errs.length) alert(`Importate ${added} compilazioni${dup ? `, ${dup} già presenti` : ''}.\n\nFile non importati:\n${errs.join('\n')}`);
+  else toast(`Importate ${added} compilazioni${dup ? `, ${dup} già presenti` : ''}`);
+}
+
+function detail(id) {
+  const all = clinList();
+  const r = all.find(x => x.id === id); if (!r) return;
+  const s = S(r);
+  const nSame = all.filter(x => x.code === r.code).length;
+  openModal(`
+    <h2 style="margin-top:0">ESS · ${esc(r.code)}</h2>
+    <dl class="kv"><dt>Compilato il</dt><dd>${fmtDT(r.completedAt)}</dd><dt>${s.stima ? 'Totale STIMATO (forma ridotta)' : 'Punteggio totale'}</dt><dd><strong style="font-size:1.25rem">${s.totale}</strong> / 24${s.stima ? ` <span class="muted">· somma delle ${FORMA_RIDOTTA.length} voci = ${frSomma(r.answers)}</span>` : ''}</dd><dt>Interpretazione</dt><dd><span class="badge ${s.cls}" style="white-space:normal">${esc(s.categoria)}</span></dd></dl>
+    ${frBlocco(r)}<h3>Risposte${isRid(r) ? ' (forma ridotta: le altre situazioni non sono state somministrate)' : ''}</h3>
+    <div class="table-wrap"><table><tbody>${ITEMS.map((t, i) => `<tr><td>${LETTERE[i]}. ${esc(t)}<br><span class="muted" style="font-size:.85rem">${r.answers[i] === null ? 'non somministrata' : esc(RISPOSTE[r.answers[i]])}</span></td><td class="num"><strong>${r.answers[i] === null ? '–' : r.answers[i]}</strong></td></tr>`).join('')}</tbody></table></div>
+    <div class="row" style="margin-top:14px"><button class="danger small" id="del">Elimina</button><div class="spacer"></div><button class="secondary" id="dlj">Scarica file</button></div>
+    <div class="stack" style="max-width:none;margin-top:12px">
+      ${nSame > 1 ? `<button id="prAll">Report PDF di tutte le compilazioni di ${esc(r.code)} (${nSame})</button>` : ''}
+      <button class="${nSame > 1 ? 'secondary' : ''}" id="pr">Report PDF di questa compilazione</button>
+    </div>`, root => {
+    $('#pr', root).onclick = () => { closeModal(); printReport([r], r.code); };
+    if (nSame > 1) $('#prAll', root).onclick = () => { closeModal(); printPatient(r.code); };
+    $('#dlj', root).onclick = () => download(fileName(r), fileBlob({ id: r.id, code: r.code, completedAt: r.completedAt, answers: r.answers, ...(isRid(r) ? { forma: 'ridotta' } : {}) }));
+    $('#del', root).onclick = () => { if (confirm('Eliminare questa compilazione?')) { save(K.clin, load(K.clin, []).filter(x => x.id !== id)); closeModal(); render(); } };
+  });
+}
+
+/* ---------- Report PDF (file generato con jsPDF) ---------- */
+function printPatient(code) { printReport(clinList().filter(r => r.code === code), code); }
+
+function buildPdf(list, code) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const PW = 210, PH = 297, M = 15, CW = PW - 2 * M;
+  const ACC = [31, 78, 95], INK = [29, 42, 48], MUT = [93, 107, 113], LINE = [200, 196, 188];
+  const SH = { b1: [228, 241, 232], b2: [246, 241, 220], b3: [251, 231, 210], b4: [247, 220, 216] };
+  const hdr = load(K.settings, {}).intestazione || '';
+  let y = M;
+  const color = c => doc.setTextColor(...c);
+  const font = (st, sz) => { doc.setFont('helvetica', st); doc.setFontSize(sz); };
+  const need = h => { if (y + h > PH - M - 8) { doc.addPage(); y = M; } };
+  const section = t => { need(16); y += 6; font('bold', 12); color(ACC); doc.text(t, M, y); y += 1.8; doc.setDrawColor(...ACC); doc.setLineWidth(.3); doc.line(M, y, M + CW, y); y += 5; color(INK); };
+
+  // Intestazione
+  font('bold', 17); color(INK); doc.text(`Report ESS · ${code}`, M, y + 5);
+  font('normal', 9.5); color(MUT);
+  doc.text(`Epworth Sleepiness Scale · ${list.length} ${list.length === 1 ? 'compilazione' : 'compilazioni'}`, M, y + 11);
+  const right = [...(hdr ? doc.splitTextToSize(hdr, 80) : []), `Generato il ${fmtDate(new Date().toISOString())}`];
+  right.forEach((t, i) => doc.text(t, PW - M, y + 4 + i * 4.2, { align: 'right' }));
+  y += Math.max(15, 6 + right.length * 4.2); doc.setDrawColor(...ACC); doc.setLineWidth(.8); doc.line(M, y, PW - M, y); y += 4;
+
+  // Tabella punteggi
+  section('Punteggi');
+  const cols = [55, 28, CW - 83];
+  const rowH = 7;
+  const thead = labels => { doc.setFillColor(238, 236, 231); doc.rect(M, y, CW, rowH, 'F'); font('bold', 9); color(MUT); let x = M; labels.forEach((l, i) => { doc.text(l, i === 1 ? x + cols[1] - 2 : x + 2, y + 4.7, { align: i === 1 ? 'right' : 'left' }); x += cols[i]; }); y += rowH; color(INK); };
+  thead(['Data', 'Totale (0–24)', 'Interpretazione']);
+  list.forEach(r => {
+    need(rowH); const s = S(r);
+    doc.setFillColor(...SH[s.cls]); doc.rect(M + cols[0] + cols[1], y + .8, cols[2], rowH - 1.6, 'F');
+    font('normal', 9.5); doc.text(fmtDT(r.completedAt), M + 2, y + 4.7);
+    font('bold', 10.5); doc.text(String(s.totale) + (s.stima ? '*' : ''), M + cols[0] + cols[1] - 2, y + 4.8, { align: 'right' });
+    font('normal', 9.5); doc.text(s.categoria, M + cols[0] + cols[1] + 2, y + 4.7);
+    y += rowH; doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y, M + CW, y);
+  });
+
+  // Grafico andamento
+  if (list.length > 1) {
+    section('Andamento del punteggio totale');
+    const H = 62; need(H + 10);
+    const L = M + 9, R = M + CW - 6, T = y + 3, B = y + H - 10;
+    const yv = v => B - (B - T) * v / 24;
+    const xv = i => L + (R - L) * i / (list.length - 1);
+    let lo = 0; FASCE.forEach(f => { doc.setFillColor(...SH[f.cls]); doc.rect(L, yv(f.max), R - L, yv(lo) - yv(f.max), 'F'); lo = f.max; });
+    font('normal', 7.5); color(MUT);
+    [0, 5, 10, 15, 20, 24].forEach(v => doc.text(String(v), L - 2, yv(v) + 1, { align: 'right' }));
+    doc.setDrawColor(181, 100, 28); doc.setLineWidth(.3); doc.setLineDashPattern([1.2, 1], 0); doc.line(L, yv(10), R, yv(10)); doc.setLineDashPattern([], 0);
+    doc.text('cut-off 10', L + 1.5, yv(10) - 1.2);
+    doc.setDrawColor(...ACC); doc.setLineWidth(.6);
+    const pts = list.map((r, i) => [xv(i), yv(S(r).totale), r]);
+    for (let i = 1; i < pts.length; i++) doc.line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
+    const every = Math.ceil(list.length / 10);
+    pts.forEach(([px, py, r], i) => {
+      doc.setFillColor(...ACC); doc.circle(px, py, 1.2, 'F');
+      font('bold', 8); color(INK); doc.text(String(S(r).totale), px, py - 2.5, { align: 'center' });
+      if (i % every === 0 || i === pts.length - 1) { font('normal', 7); color(MUT); doc.text(fmtDate(r.completedAt), px, B + 5, { align: i === 0 ? 'left' : i === pts.length - 1 ? 'right' : 'center' }); }
+    });
+    y += H; color(INK);
+  }
+
+  // Risposte item per item (max 6 compilazioni per tabella)
+  section('Risposte ai singoli item');
+  for (let c0 = 0; c0 < list.length; c0 += 6) {
+    const chunk = list.slice(c0, c0 + 6);
+    const vw = 17, tw = CW - vw * chunk.length;
+    need(rowH * 2);
+    doc.setFillColor(238, 236, 231); doc.rect(M, y, CW, rowH, 'F'); font('bold', 8.5); color(MUT);
+    doc.text('Situazione', M + 2, y + 4.7);
+    chunk.forEach((r, j) => doc.text(fmtDate(r.completedAt), M + tw + vw * (j + 1) - 1.5, y + 4.7, { align: 'right' }));
+    y += rowH; color(INK);
+    ITEMS.forEach((t, i) => {
+      const lines = doc.splitTextToSize(`${LETTERE[i]}. ${t}`, tw - 4);
+      const h = Math.max(rowH, lines.length * 4 + 3); need(h);
+      font('normal', 9); doc.text(lines, M + 2, y + 4.7);
+      chunk.forEach((r, j) => doc.text(r.answers[i] === null ? '–' : String(r.answers[i]), M + tw + vw * (j + 1) - 1.5, y + 4.7, { align: 'right' }));
+      y += h; doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y, M + CW, y);
+    });
+    need(rowH); font('bold', 9.5); doc.text('Totale', M + 2, y + 4.8);
+    chunk.forEach((r, j) => doc.text(String(S(r).totale) + (isRid(r) ? '*' : ''), M + tw + vw * (j + 1) - 1.5, y + 4.8, { align: 'right' }));
+    y += rowH + 4;
+  }
+
+  // Legenda e riferimenti
+  font('normal', 8); color(MUT);
+  if (list.some(isRid)) for (const t of [`* Valore STIMATO da forma ridotta (${FORMA_RIDOTTA.length} situazioni su ${ITEMS.length}) con conversione lineare (da confermare su campione indipendente); le situazioni non somministrate sono indicate con –.`]) { const l = doc.splitTextToSize(t, CW); need(l.length * 3.6 + 2); doc.text(l, M, y); y += l.length * 3.6 + 2.5; }
+  for (const t of [`Risposte: ${RISPOSTE.map((r, v) => `${v} = ${r.toLowerCase()}`).join('; ')}.`, RIFERIMENTI]) {
+    const l = doc.splitTextToSize(t, CW); need(l.length * 3.6 + 2); doc.text(l, M, y); y += l.length * 3.6 + 2.5;
+  }
+
+  // Piè di pagina
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i); font('normal', 7.5); color(MUT); doc.setDrawColor(...LINE); doc.setLineWidth(.2);
+    doc.line(M, PH - M, PW - M, PH - M);
+    doc.text(`ESS · ${code} · Documento a uso clinico`, M, PH - M + 4);
+    doc.text(`Pagina ${i} di ${n}`, PW - M, PH - M + 4, { align: 'right' });
+  }
+  return doc;
+}
+
+function printReport(list, code) {
+  list = list.slice().sort((a, b) => a.completedAt.localeCompare(b.completedAt));
+  let blob;
+  try { blob = buildPdf(list, code).output('blob'); }
+  catch (e) { alert('Impossibile generare il PDF: ' + e.message); return; }
+  const name = `Report_ESS_${safe(code)}_${isoDay(new Date().toISOString())}.pdf`;
+  const file = new File([blob], name, { type: 'application/pdf' });
+  const canShare = navigator.canShare && navigator.canShare({ files: [file] });
+  openModal(`
+    <h2 style="margin-top:0">Report PDF pronto</h2>
+    <p class="muted">${esc(name)} · ${list.length} ${list.length === 1 ? 'compilazione' : 'compilazioni'}</p>
+    <div class="stack" style="margin:16px 0 0;max-width:none">
+      ${canShare ? '<button id="shPdf">Condividi PDF</button>' : ''}
+      <button class="${canShare ? 'secondary' : ''}" id="dlPdf">Scarica PDF</button>
+      <button class="secondary" id="opPdf">Apri anteprima</button>
+    </div>`, root => {
+    if (canShare) $('#shPdf', root).onclick = async () => { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e.name !== 'AbortError') download(name, blob); } };
+    $('#dlPdf', root).onclick = () => download(name, blob);
+    $('#opPdf', root).onclick = () => { const u = URL.createObjectURL(blob); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  });
+}
+
+/* ---------- CSV (separatore ; per Excel in italiano) ---------- */
+const CSV_HEAD = ['id', 'codice', 'data_compilazione', ...ITEMS.map((_, i) => `item${i + 1}`), 'totale', 'interpretazione', 'forma', 'ridotta_somma', 'ridotta_stima', 'ridotta_scostamento', 'ridotta_classe_concorde'];
+function exportCsv() {
+  const q = v => /[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  const rows = clinList().map(r => { const s = S(r), c = frConfronto(r); return [r.id, r.code, r.completedAt, ...r.answers.map(v => v === null ? '' : v), s.totale, s.categoria, isRid(r) ? 'ridotta' : 'completa', isRid(r) ? frSomma(r.answers) : c.somma, isRid(r) ? s.totale : c.stima, c ? c.diff : '', c ? (c.stessa ? 'si' : 'no') : ''].map(q).join(';'); });
+  download(`ess_registrazioni_${isoDay(new Date().toISOString())}.csv`, new Blob(['﻿' + [CSV_HEAD.join(';'), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+}
+function parseCsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  text = text.replace(/^﻿/, '');
+  const sep = text.split('\n')[0].includes(';') ? ';' : ',';
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell.replace(/\r$/, '')); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+async function importCsv(f) {
+  const rows = parseCsv(await f.text());
+  const head = rows.shift() || [];
+  const col = n => head.indexOf(n);
+  if (col('codice') < 0 || col('data_compilazione') < 0 || col('item1') < 0) { alert('CSV non riconosciuto: usare un file esportato da questa app.'); return; }
+  const list = load(K.clin, []); let added = 0, dup = 0, bad = 0;
+  for (const r of rows) {
+    try {
+      const rec = validRecord({ id: col('id') >= 0 ? r[col('id')] : '', code: r[col('codice')], completedAt: r[col('data_compilazione')], answers: ITEMS.map((_, i) => { const x = r[col(`item${i + 1}`)]; return x === undefined || String(x).trim() === '' ? null : Number(x); }), forma: col('forma') >= 0 && r[col('forma')] === 'ridotta' ? 'ridotta' : undefined });
+      if (list.some(x => x.id === rec.id)) { dup++; continue; }
+      rec.importedAt = new Date().toISOString(); rec.fileName = f.name; list.push(rec); added++;
+    } catch { bad++; }
+  }
+  save(K.clin, list); render();
+  toast(`Importate ${added} compilazioni${dup ? `, ${dup} già presenti` : ''}${bad ? `, ${bad} righe non valide` : ''}`, 4000);
+}
+
+/*@/clinico*/
+/* ---------- Avvio ---------- */
+render();
+if (false && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<div class="copyright-mc" style="text-align:center;font-size:12px;line-height:1.4;color:#888;padding:18px 12px calc(18px + env(safe-area-inset-bottom));">&copy; 2026 Maurizio Ciampa</div>
+</body>
+</html>

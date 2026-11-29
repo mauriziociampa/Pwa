@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Archivio Esiti">
+<title>Archivio Esiti</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><img class="logo" src="icons/icon-192.png" alt=""><div><strong>Archivio Esiti</strong><small>Raccolta e follow-up dei questionari</small></div></div>
+    <nav id="nav">
+      <a href="#pazienti" data-route="pazienti">Pazienti</a>
+      <a href="#import" data-route="import">Importa</a>
+      <a href="#test" data-route="test">Test</a>
+      <a href="#ridotta" data-route="ridotta">Forma ridotta</a>
+      <a href="#export" data-route="export">Esporta</a>
+      <a href="#impostazioni" data-route="impostazioni">Impostazioni</a>
+    </nav>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="modal" class="modal" hidden><div class="modal-box" role="dialog" aria-modal="true"><button class="modal-close" aria-label="Chiudi">×</button><div id="modal-body"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+<div id="print-area"></div>
+
+<!-- Librerie -->
+<script src="vendor/xlsx.full.min.js"></script>
+<!-- Nucleo -->
+<script src="core.js"></script>
+<!-- Moduli test: per aggiungere un questionario, crea tests/<nome>.js e aggiungi qui la riga (e in sw.js) -->
+<script src="tests/dbas16.js"></script>
+<script src="tests/psqi.js"></script>
+<script src="tests/isi.js"></script>
+<script src="tests/anamnesi.js"></script>
+<script src="tests/ess.js"></script>
+<script src="tests/shi.js"></script>
+<script src="tests/meqr.js"></script>
+<script src="tests/msq.js"></script>
+<script src="tests/psas.js"></script>
+<script src="tests/qsd.js"></script>
+<script src="tests/fss.js"></script>
+<script src="tests/rusated.js"></script>
+<script src="tests/diario.js"></script>
+<!-- Pannelli trasversali (letture che combinano più test) -->
+<script src="pannelli/ess-fss.js"></script>
+<!-- Report sintetico di tutti i test -->
+<script src="riepilogo.js"></script>
+<!-- Applicazione -->
+<!-- Forme ridotte + confronto con la completa -->
+<script src="ridotta.js"></script>
+<script src="app.js"></script>
+<div class="copyright-mc" style="text-align:center;font-size:12px;line-height:1.4;color:#888;padding:18px 12px calc(18px + env(safe-area-inset-bottom));">&copy; 2026 Maurizio Ciampa</div>
+</body>
+</html>

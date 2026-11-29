@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PSQI">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>PSQI</title>
+<style>
+:root{--bg:#f4f7f9;--card:#fff;--ink:#14212b;--mute:#586873;--line:#d9e2e8;--acc:#0f6e78;--acc-ink:#fff;--soft:#e3f1f3;--danger:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1418;--card:#151e24;--ink:#e8eef2;--mute:#92a3af;--line:#26343d;--acc:#41b7c4;--acc-ink:#04252a;--soft:#12313a;--danger:#ff8a80}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+h1{font-size:1.5rem;margin:.2em 0 .1em;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:1.2em 0 .4em}
+p{margin:.5em 0}
+.mute{color:var(--mute)}.small{font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;padding:14px 16px;border-radius:14px;margin:10px 0;text-align:center;cursor:pointer}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.danger{color:var(--danger)}
+.btn.opt{text-align:left;font-weight:500;margin:8px 0}
+.btn.opt.on{background:var(--soft);border-color:var(--acc);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-weight:600;padding:10px 0;cursor:pointer}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.inl{display:flex;gap:10px;align-items:center}.inl .u{flex:0 0 auto;color:var(--mute)}
+input[type=text],input[type=password],input[type=tel],input[type=time],input[type=number],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 18px}
+.bar>i{display:block;height:100%;background:var(--acc)}
+.q{font-size:1.2rem;line-height:1.45;margin:6px 0 16px}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--acc)}
+.badge.done{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.rec{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.rec b{display:block}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.big{font-size:2.2rem;font-weight:700;line-height:1.1}
+.kpis{display:flex;gap:12px}.kpis>div{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center}
+.warn{border-left:4px solid var(--acc);padding-left:12px}
+.print-only{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .noprint{display:none!important}.print-only{display:block}
+  .card{border:1px solid #bbb;break-inside:avoid}
+  #app{max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="file" accept=".json,.csv,application/json,text/csv" multiple hidden>
+
+<script>
+'use strict';
+const FREQ = [
+  { v: 0, t: "Non durante l'ultimo mese" },
+  { v: 1, t: 'Meno di una volta a settimana' },
+  { v: 2, t: 'Una o due volte a settimana' },
+  { v: 3, t: 'Tre o più volte a settimana' }
+];
+const STEM5 = 'Nell\'ultimo mese, quanto spesso ha avuto problemi di sonno dovuti a…';
+const Q5 = [
+  ['a', 'non riuscire ad addormentarsi entro 30 minuti'],
+  ['b', 'svegliarsi nel mezzo della notte o al mattino presto senza riaddormentarsi subito'],
+  ['c', 'alzarsi nel mezzo della notte per andare in bagno'],
+  ['d', 'non riuscire a respirare bene'],
+  ['e', 'tossire o russare forte'],
+  ['f', 'sentire troppo freddo'],
+  ['g', 'sentire troppo caldo'],
+  ['h', 'fare brutti sogni'],
+  ['i', 'avere dolori']
+];
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const STEPS = [
+  { id: 'q1', label: '1', type: 'time', required: true, short: 'Ora in cui si dispone a letto',
+    text: "Nell'ultimo mese, di solito, a che ora è andata/o a letto la sera?" },
+  { id: 'q2', label: '2', type: 'number', min: 0, max: 600, unit: 'minuti', required: true, short: "Durata dell'addormentamento",
+    text: "Nell'ultimo mese, di solito, quanto tempo (in minuti) ha impiegato ad addormentarsi ogni notte?" },
+  { id: 'q3', label: '3', type: 'time', required: true, short: 'Ora in cui si alza dal letto',
+    text: "Nell'ultimo mese, di solito, a che ora si è alzata/o al mattino?" },
+  { id: 'q4', label: '4', type: 'hours', required: true, short: 'Ore di sonno per notte',
+    text: "Nell'ultimo mese, quante ore ha dormito effettivamente per notte?",
+    help: 'Potrebbe essere diverso dal numero di ore passate a letto.' },
+  ...Q5.map(([k, t]) => ({ id: 'q5' + k, label: '5' + k, type: 'choice', options: FREQ, required: true,
+    stem: STEM5, text: cap(t), short: 'Problemi di sonno: ' + t })),
+  { id: 'q5jsn', label: '5j', type: 'choice', required: true, short: 'Altro problema che può aver disturbato il sonno',
+    text: 'C\'è qualche altro problema che può aver disturbato il suo sonno?',
+    options: [{ v: 0, t: 'NO' }, { v: 1, t: 'SÌ' }] },
+  { id: 'q5jt', label: '5j', type: 'text', required: false, short: 'Altro problema (specificato)',
+    text: 'Specifichi quale altro problema può aver disturbato il suo sonno.', hint: 'Descrizione',
+    showIf: (a) => a.q5jsn === 1 },
+  { id: 'q5j', label: '5j', type: 'choice', options: FREQ, required: true, short: 'Frequenza di questo altro problema',
+    text: 'E quanto spesso ha avuto problemi a dormire per questo motivo?',
+    showIf: (a) => a.q5jsn === 1 },
+  { id: 'q6', label: '6', type: 'choice', required: true, short: 'Qualità complessiva del sonno',
+    text: "Nell'ultimo mese, come valuta complessivamente la qualità del suo sonno?",
+    options: [{ v: 0, t: 'Molto buona' }, { v: 1, t: 'Abbastanza buona' }, { v: 2, t: 'Abbastanza cattiva' }, { v: 3, t: 'Molto cattiva' }] },
+  { id: 'q7', label: '7', type: 'choice', options: FREQ, required: true, short: 'Farmaci per dormire',
+    text: "Nell'ultimo mese, quanto spesso ha preso farmaci (prescritti dal medico o meno) per aiutarsi a dormire?" },
+  { id: 'q8', label: '8', type: 'choice', options: FREQ, required: true, short: 'Difficoltà a rimanere sveglia/o',
+    text: "Nell'ultimo mese, quanto spesso ha avuto difficoltà a rimanere sveglia/o alla guida o nel corso di attività sociali?" },
+  { id: 'q9', label: '9', type: 'choice', required: true, short: 'Problemi di energie per le normali attività',
+    text: "Nell'ultimo mese, ha avuto problemi ad avere energie sufficienti per concludere le sue normali attività?",
+    options: [{ v: 0, t: 'Per niente' }, { v: 1, t: 'Poco' }, { v: 2, t: 'Abbastanza' }, { v: 3, t: 'Molto' }] }
+];
+/* Forma ridotta: 8 domande su 14 (1, 2, 3, 4, 5a, 7, 8, 9): componenti latenza, durata, efficienza, farmaci e disfunzioni diurne */
+const RID_STEPS = ['q1', 'q2', 'q3', 'q4', 'q5a', 'q7', 'q8', 'q9'];
+const LS = 'psqi.v1';
+const PATIENT_ONLY = true;
+
+let db = load();
+let view = 'home';
+let pf = null;
+let lastId = null;
+let unlocked = false;
+let selId = null;
+let idleTimer = null;
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(LS)); if (d && Array.isArray(d.records)) return d; } catch (e) {}
+  return { pin: null, records: [] };
+}
+function persist() {
+  try { localStorage.setItem(LS, JSON.stringify(db)); }
+  catch (e) { alert('Impossibile salvare i dati su questo dispositivo (spazio o permessi).'); }
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmt = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }); };
+const slug = (s) => String(s || 'senza-codice').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'senza-codice';
+const visible = (a, forma) => {
+  const f = forma === undefined ? (typeof pf !== 'undefined' && pf ? pf.forma : undefined) : forma;
+  return STEPS.filter((s) => (!s.showIf || s.showIf(a)) && (f !== 'ridotta' || RID_STEPS.includes(s.id)));
+};
+
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function go(v) { view = v; render(); window.scrollTo(0, 0); }
+
+function touchIdle() {
+  clearTimeout(idleTimer);
+  if (!unlocked) return;
+  idleTimer = setTimeout(() => { if (unlocked) lockNow(); }, 10 * 60 * 1000);
+}
+document.addEventListener('pointerdown', touchIdle);
+
+function stepOk(s, a) {
+  const v = a[s.id];
+  if (s.type === 'time') return /^\d{1,2}:\d{2}$/.test(v || '');
+  if (s.type === 'number') return typeof v === 'number' && isFinite(v) && v >= s.min && v <= s.max;
+  if (s.type === 'hours') return typeof v === 'number' && isFinite(v) && v >= 0 && v <= 24;
+  if (s.type === 'text') return typeof v === 'string' && v.trim() !== '';
+  return Number.isInteger(v) && s.options.some((o) => o.v === v);
+}
+const stepDone = (s, a) => !s.required || stepOk(s, a);
+function hm(v) { const t = Math.round(v * 60); return Math.floor(t / 60) + ' h' + (t % 60 ? ' ' + (t % 60) + ' min' : ''); }
+function answerText(s, a) {
+  const v = a[s.id];
+  if (v === undefined || v === null || v === '') return '—';
+  let out;
+  if (s.type === 'time' || s.type === 'text') out = v;
+  else if (s.type === 'number') out = v + ' ' + s.unit;
+  else if (s.type === 'hours') out = hm(v);
+  else { const o = s.options.find((x) => x.v === v); out = o ? o.t : v; }
+  return out;
+}
+
+function render() {
+  const app = $('app');
+  const fn = { home: vHome, intro: vIntro, q: vQuestion, done: vDone,  }[view] || vHome;
+  app.innerHTML = fn();
+  if (view === 'intro' && $('code')) $('code').value = pf.code;
+}
+
+function vHome() {
+  return `
+  <h1>PSQI</h1>
+  <p class="mute">Questionario sulla qualità del sonno nell'ultimo mese (Pittsburgh Sleep Quality Index).</p>
+  <div class="card">
+    <p>Il questionario richiede circa 10 minuti. Al termine le sue risposte verranno consegnate al clinico, che le valuterà.</p>
+    <button class="btn primary" onclick="startForm()">Compila il questionario</button>
+  </div>
+  `;
+}
+
+function startForm() {
+  const q = new URLSearchParams(location.search).get('forma');
+  pf = { code: '', idx: 0, forma: q === 'ridotta' ? 'ridotta' : 'completa', answers: {} }; go('intro');
+}
+
+function vIntro() {
+  return `
+  <h1>Prima di iniziare</h1>
+  <div class="card">
+    <p>Le seguenti domande servono a valutare come è stato il suo sonno nell'ultimo mese. Per ciascuna domanda scelga la risposta che descrive meglio la <b>maggioranza</b> dei giorni e delle notti dell'ultimo mese.</p>
+    <p>Le chiediamo, gentilmente, di rispondere a tutte le domande.</p>
+    <label for="code">Codice o iniziali (come indicato dal clinico)</label>
+    <input type="text" id="code" autocomplete="off" autocapitalize="characters" oninput="pf.code=this.value">
+    <label for="forma">Versione del questionario (come indicato dal clinico)</label>
+    <select id="forma" onchange="pf.forma=this.value" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+      <option value="completa" ${pf.forma === 'ridotta' ? '' : 'selected'}>Completa (tutte le domande)</option>
+      <option value="ridotta" ${pf.forma === 'ridotta' ? 'selected' : ''}>Ridotta (8 domande)</option></select>
+  </div>
+  <button class="btn primary" onclick="go('q')">Inizia</button>
+  <button class="link" onclick="pf=null;go('home')">Annulla</button>`;
+}
+
+const cur = () => visible(pf.answers)[pf.idx];
+
+function vQuestion() {
+  const vs = visible(pf.answers), i = pf.idx, s = vs[i], a = pf.answers, last = i === vs.length - 1;
+  let body = '';
+  if (s.type === 'time') {
+    body = `<input type="time" id="inp" value="${esc(a[s.id] || '')}" oninput="setVal(this.value||null)">`;
+  } else if (s.type === 'number') {
+    body = `<div class="inl"><input type="number" id="inp" inputmode="numeric" min="${s.min}" max="${s.max}" value="${a[s.id] === undefined ? '' : esc(a[s.id])}" oninput="setVal(this.value===''?null:parseFloat(this.value))"><span class="u">${esc(s.unit)}</span></div>`;
+  } else if (s.type === 'hours') {
+    const t = typeof a[s.id] === 'number' ? Math.round(a[s.id] * 60) : null;
+    body = `<div class="inl"><input type="number" id="h" inputmode="numeric" min="0" max="24" placeholder="ore" value="${t === null ? '' : Math.floor(t / 60)}" oninput="setH()"><span class="u">ore</span>
+      <input type="number" id="m" inputmode="numeric" min="0" max="59" placeholder="min" value="${t === null ? '' : t % 60}" oninput="setH()"><span class="u">min</span></div>`;
+  } else if (s.type === 'text') {
+    body = `<label for="inp">${esc(s.hint)}</label><input type="text" id="inp" autocomplete="off" value="${esc(a[s.id] || '')}" oninput="setVal(this.value.trim()===''?null:this.value)">`;
+  } else {
+    body = s.options.map((o) => `<button class="btn opt ${a[s.id] === o.v ? 'on' : ''}" onclick="choose(${o.v})">${esc(o.t)}</button>`).join('');
+  }
+  return `
+  <div class="top"><span class="mute small">Domanda ${esc(s.label)} · ${i + 1} di ${vs.length}</span>
+  <button class="link small" onclick="if(confirm('Interrompere la compilazione? Le risposte date andranno perse.')){pf=null;go('home')}">Esci</button></div>
+  <div class="bar"><i style="width:${(i / vs.length) * 100}%"></i></div>
+  ${s.stem ? `<p class="mute small" style="margin-bottom:0">${esc(s.stem)}</p>` : ''}
+  <p class="q">${esc(s.text)}</p>
+  ${s.help ? `<p class="mute small">${esc(s.help)}</p>` : ''}
+  ${body}
+  <div class="row" style="margin-top:18px">
+    <button class="btn" onclick="prev()" ${i === 0 ? 'disabled' : ''}>Indietro</button>
+    <button class="btn primary" id="nx" onclick="next()" ${stepDone(s, a) ? '' : 'disabled'}>${last ? 'Concludi' : (s.required ? 'Avanti' : 'Avanti / Salta')}</button>
+  </div>`;
+}
+
+function refreshNext() { const b = $('nx'); if (b) b.disabled = !stepDone(cur(), pf.answers); }
+function setVal(v) {
+  const s = cur();
+  if (v === null || v === undefined || Number.isNaN(v)) delete pf.answers[s.id]; else pf.answers[s.id] = v;
+  refreshNext();
+}
+function setH() {
+  const h = parseFloat($('h').value), m = parseFloat($('m').value);
+  setVal(isFinite(h) ? h + (isFinite(m) ? Math.min(Math.max(m, 0), 59) : 0) / 60 : null);
+}
+function choose(v) {
+  const s = cur(); pf.answers[s.id] = v;
+  if (s.id === 'q5jsn') { if (v === 0) { delete pf.answers.q5jt; pf.answers.q5j = 0; } else if (pf.answers.q5j === 0) delete pf.answers.q5j; }
+  render();
+}
+function prev() { if (pf.idx > 0) { pf.idx--; render(); window.scrollTo(0, 0); } }
+function next() {
+  const vs = visible(pf.answers);
+  if (!stepDone(vs[pf.idx], pf.answers)) return;
+  if (pf.idx < vs.length - 1) { pf.idx++; render(); window.scrollTo(0, 0); return; }
+  const bad = vs.findIndex((s) => !stepDone(s, pf.answers));
+  if (bad >= 0) { alert('Manca almeno una risposta (domanda ' + vs[bad].label + ').'); pf.idx = bad; render(); return; }
+  const rec = { id: uid(), code: pf.code.trim(), completedAt: new Date().toISOString(), answers: cleanAnswers(pf.answers), source: 'locale', note: '', reviewed: false };
+  if (pf.forma === 'ridotta') rec.forma = 'ridotta';
+  db.records.push(rec); persist();
+  lastId = rec.id; pf = null; go('done');
+}
+function cleanAnswers(a) {
+  const out = {}; const ids = new Set(visible(a).map((s) => s.id));
+  Object.keys(a).forEach((k) => { if (ids.has(k) && a[k] !== '') out[k] = a[k]; });
+  if (out.q5jsn === 0) out.q5j = 0;
+  return out;
+}
+
+function vDone() {
+  const exists = db.records.some((r) => r.id === lastId);
+  return `
+  <h1>Grazie</h1>
+  <div class="card warn">
+    <p>Le sue risposte sono state registrate. Non vengono mostrati punteggi: la valutazione spetta al clinico.</p>
+  </div>
+  ${exists ? `
+  <div class="card">
+    <p><b>Se sta usando il suo dispositivo personale</b>, invii il file con le risposte al clinico e poi lo cancelli da qui.</p>
+    <button class="btn primary" onclick="sendRecord('${lastId}')">Invia le risposte al clinico</button>
+    <button class="btn danger" onclick="removeLocal('${lastId}')">Cancella da questo dispositivo</button>
+    <p class="mute small">Se invece sta compilando sul dispositivo del clinico, non serve fare altro.</p>
+  </div>` : ''}
+  <button class="btn" onclick="go('home')">Torna all'inizio</button>`;
+}
+
+function payloadOf(r) {
+  return { tipo: 'psqi-risposte', versione: 1, record: Object.assign({ id: r.id, code: r.code, completedAt: r.completedAt, answers: r.answers }, r.forma === 'ridotta' ? { forma: 'ridotta' } : {}) };
+}
+async function sendRecord(id) {
+  const r = db.records.find((x) => x.id === id); if (!r) return;
+  const name = `psqi_${slug(r.code)}_${r.completedAt.slice(0, 10)}.json`;
+  const text = JSON.stringify(payloadOf(r), null, 2);
+  try {
+    const file = new File([text], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Risposte PSQI' }); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  download(name, text, 'application/json');
+}
+function removeLocal(id) {
+  if (!confirm('Cancellare le risposte da questo dispositivo? Assicuratevi di averle già inviate al clinico.')) return;
+  db.records = db.records.filter((r) => r.id !== id); persist(); lastId = null; go('home');
+}
+
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<div class="copyright-mc" style="text-align:center;font-size:12px;line-height:1.4;color:#888;padding:18px 12px calc(18px + env(safe-area-inset-bottom));">&copy; 2026 Maurizio Ciampa</div>
+</body>
+</html>

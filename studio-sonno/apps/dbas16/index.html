@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><script src="../../studio-ponte.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DBAS-16">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>DBAS-16 – Studio</title>
+<style>
+:root{--bg:#f4f7f9;--card:#fff;--ink:#14212b;--mute:#586873;--line:#d9e2e8;--acc:#0f6e78;--acc-ink:#fff;--soft:#e3f1f3;--danger:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1418;--card:#151e24;--ink:#e8eef2;--mute:#92a3af;--line:#26343d;--acc:#41b7c4;--acc-ink:#04252a;--soft:#12313a;--danger:#ff8a80}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+h1{font-size:1.5rem;margin:.2em 0 .1em;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:1.2em 0 .4em}
+p{margin:.5em 0}
+.mute{color:var(--mute)}.small{font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;padding:14px 16px;border-radius:14px;margin:10px 0;text-align:center;cursor:pointer}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{display:inline-block;width:auto;padding:9px 14px;margin:4px 6px 4px 0;font-size:.9rem}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-weight:600;padding:10px 0;cursor:pointer}
+.row{display:flex;gap:10px}.row>*{flex:1}
+input[type=text],input[type=password],input[type=tel],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 18px}
+.bar>i{display:block;height:100%;background:var(--acc)}
+.q{font-size:1.2rem;line-height:1.45;margin:6px 0 20px;min-height:7.5em}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.scale button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:1rem;padding:0;height:46px;border-radius:9px;cursor:pointer}
+.scale button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:.78rem;color:var(--mute);margin:8px 0 18px}
+.ends span:last-child{text-align:right}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--acc)}
+.badge.done{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.rec{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.rec b{display:block}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.big{font-size:2.2rem;font-weight:700;line-height:1.1}
+.kpis{display:flex;gap:12px}.kpis>div{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center}
+.warn{border-left:4px solid var(--acc);padding-left:12px}
+.print-only{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .noprint{display:none!important}.print-only{display:block}
+  .card{border:1px solid #bbb;break-inside:avoid}
+  #app{max-width:none;padding:0}
+}
+.tag-studio{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#f2c94c;color:#3a2c00;font-size:.68em;font-weight:700;letter-spacing:.02em;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="file" accept=".json,.csv,application/json,text/csv" multiple hidden>
+
+<script>
+'use strict';
+/* ====================== DATI ====================== */
+const ITEMS = [
+  "Ho bisogno di 8 ore di sonno per sentirmi fresco, riposato e per poter avere un buon rendimento durante il giorno.",
+  "Quando non dormo a sufficienza durante la notte, ho bisogno di recuperare facendo dei sonnellini durante il giorno o dormendo di più la notte successiva.",
+  "Sono preoccupato che l'insonnia cronica possa avere delle conseguenze gravi per la mia salute fisica.",
+  "Temo di perdere il controllo sulla mia capacità di dormire.",
+  "Dopo una notte in cui ho dormito male, so che questo interferirà con le mie attività del giorno dopo.",
+  "Per essere sveglio e funzionare bene durante il giorno, credo che farei meglio a prendere un sonnifero piuttosto che dormire male durante la notte.",
+  "Quando mi sento irritabile, depresso o ansioso durante il giorno, so che è soprattutto perché non ho dormito bene la notte prima.",
+  "Quando dormo male una notte i miei orari di sonno saranno disturbati per l'intera settimana.",
+  "Se la notte non dormo a sufficienza, il giorno dopo riesco a malapena a funzionare.",
+  "Non riesco mai a prevedere se la notte dormirò bene o male.",
+  "Non sono capace di gestire le conseguenze di un sonno disturbato.",
+  "Quando mi sento stanco, senza energie, o mi sembra di funzionare male durante il giorno, in genere dipende dal non aver dormito bene la notte prima.",
+  "Credo che l'insonnia sia essenzialmente dovuta a squilibri della chimica del corpo.",
+  "Sento che l'insonnia mi sta rovinando la capacità di godermi la vita e mi impedisce di fare quello che vorrei.",
+  "I farmaci sono probabilmente l'unica soluzione per l'insonnia.",
+  "Dopo una notte di un sonno poco riposante evito o annullo i miei impegni (sociali e familiari)."
+];
+/* Forma ridotta: 10 affermazioni su 16 (2, 4, 5, 6, 8, 10, 11, 13, 14, 16), indici 0-based */
+const FORMA_RIDOTTA = [1, 3, 4, 5, 7, 9, 10, 12, 13, 15];
+const seqOf = (forma) => forma === 'ridotta' ? FORMA_RIDOTTA : ITEMS.map((_, i) => i);
+const LS = 'dbas16.v1';
+const PATIENT_ONLY = new URLSearchParams(location.search).has('paziente');
+
+/* ====================== STATO ====================== */
+let db = load();
+let view = 'home';
+let pf = null;            // compilazione in corso (paziente)
+let lastId = null;        // ultima compilazione conclusa su questo dispositivo
+let unlocked = !!(window.StudioPonte && StudioPonte.clinico);     // area clinico sbloccata
+let selId = null;         // compilazione aperta dal clinico
+let idleTimer = null;
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(LS)); if (d && Array.isArray(d.records)) return d; } catch (e) {}
+  return { pin: null, records: [] };
+}
+function persist() {
+  try { localStorage.setItem(LS, JSON.stringify(db)); }
+  catch (e) { alert('Impossibile salvare i dati su questo dispositivo (spazio o permessi).'); }
+}
+
+/* ====================== UTILITÀ ====================== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmt = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }); };
+const num = (x, d = 2) => Number(x).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+const slug = (s) => String(s || 'senza-codice').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'senza-codice';
+
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function go(v) { view = v; render(); window.scrollTo(0, 0); }
+
+function touchIdle() {
+  clearTimeout(idleTimer);
+  if (!unlocked) return;
+  idleTimer = setTimeout(() => { if (unlocked) lockNow(); }, 10 * 60 * 1000);
+}
+document.addEventListener('pointerdown', touchIdle);
+
+/* ====================== RENDER ====================== */
+function render() {
+  const app = $('app');
+  const fn = { home: vHome, intro: vIntro, q: vQuestion, done: vDone, /*@clinico*/lock: vLock, list: vList, detail: vDetail, settings: vSettings/*@/clinico*/ }[view] || vHome;
+  app.innerHTML = fn();
+  if (view === 'intro' && $('code')) $('code').value = pf.code;
+}
+
+/* ---------- PAZIENTE ---------- */
+function vHome() {
+  return `
+  <h1>DBAS-16${PATIENT_ONLY ? '' : ' <span class=\"tag-studio\">Studio</span>'}</h1>
+  <p class="mute">Questionario sulle credenze e sugli atteggiamenti riguardo al sonno.</p>
+  <div class="card">
+    <p>Il questionario richiede circa 5 minuti. Al termine le sue risposte verranno consegnate al clinico, che le valuterà.</p>
+    <button class="btn primary" onclick="startForm()">Compila il questionario</button>
+  </div>
+  ${PATIENT_ONLY ? '' : '<div class="noprint" style="text-align:center"><button class="link" onclick="openClinician()">Area clinico</button></div>'}`;
+}
+
+function startForm() {
+  const q = new URLSearchParams(location.search).get('forma');
+  pf = { code: '', idx: 0, forma: q === 'ridotta' ? 'ridotta' : 'completa', answers: Array(16).fill(null) }; go('intro');
+}
+
+function vIntro() {
+  return `
+  <h1>Prima di iniziare</h1>
+  <div class="card">
+    <p>Di seguito sono elencate diverse affermazioni relative a idee o atteggiamenti che le persone hanno rispetto al sonno. Per favore indichi il suo grado di accordo o disaccordo per ciascuna affermazione, selezionando il numero che meglio corrisponde alle sue convinzioni personali (<b>0</b> = fortemente in disaccordo, <b>10</b> = completamente d'accordo).</p>
+    <p>Non ci sono risposte giuste o sbagliate. Per favore risponda a tutte le affermazioni, anche se non corrispondono esattamente alla sua esperienza.</p>
+    <label for="code">Codice o iniziali (come indicato dal clinico)</label>
+    <input type="text" id="code" autocomplete="off" autocapitalize="characters" oninput="pf.code=this.value">
+    <label for="forma">Versione del questionario (come indicato dal clinico)</label>
+    <select id="forma" onchange="pf.forma=this.value" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+      <option value="completa" ${pf.forma === 'ridotta' ? '' : 'selected'}>Completa (16 affermazioni)</option>
+      <option value="ridotta" ${pf.forma === 'ridotta' ? 'selected' : ''}>Ridotta (10 affermazioni)</option></select>
+  </div>
+  <button class="btn primary" onclick="go('q')">Inizia</button>
+  <button class="link" onclick="pf=null;go('home')">Annulla</button>`;
+}
+
+function vQuestion() {
+  const sq = seqOf(pf.forma), p = pf.idx, i = sq[p], v = pf.answers[i], last = p === sq.length - 1;
+  let btns = '';
+  for (let n = 0; n <= 10; n++) btns += `<button class="${v === n ? 'on' : ''}" onclick="answer(${n})" aria-label="${n}">${n}</button>`;
+  return `
+  <div class="top"><span class="mute small">Affermazione ${p + 1} di ${sq.length}</span>
+  <button class="link small" onclick="if(confirm('Interrompere la compilazione? Le risposte date andranno perse.')){pf=null;go('home')}">Esci</button></div>
+  <div class="bar"><i style="width:${(p / sq.length) * 100}%"></i></div>
+  <p class="q">${esc(ITEMS[i])}</p>
+  <div class="scale" role="group" aria-label="Da 0 a 10">${btns}</div>
+  <div class="ends"><span>0 = fortemente in disaccordo</span><span>10 = completamente d'accordo</span></div>
+  <div class="row">
+    <button class="btn" onclick="prev()" ${p === 0 ? 'disabled' : ''}>Indietro</button>
+    <button class="btn primary" onclick="next()" ${v === null ? 'disabled' : ''}>${last ? 'Concludi' : 'Avanti'}</button>
+  </div>`;
+}
+
+function answer(n) { pf.answers[seqOf(pf.forma)[pf.idx]] = n; render(); }
+function prev() { if (pf.idx > 0) { pf.idx--; render(); window.scrollTo(0, 0); } }
+function next() {
+  const sq = seqOf(pf.forma);
+  if (pf.answers[sq[pf.idx]] === null) return;
+  if (pf.idx < sq.length - 1) { pf.idx++; render(); window.scrollTo(0, 0); return; }
+  if (sq.some((k) => pf.answers[k] === null)) { alert('Manca almeno una risposta.'); return; }
+  const rec = { id: uid(), code: pf.code.trim(), completedAt: new Date().toISOString(), answers: pf.answers.slice(), source: 'locale', note: '', reviewed: false };
+  if (pf.forma === 'ridotta') rec.forma = 'ridotta';
+  db.records.push(rec); persist();
+  lastId = rec.id; pf = null; go('done');
+}
+
+function vDone() {
+  const exists = db.records.some((r) => r.id === lastId);
+  return `
+  <h1>Grazie</h1>
+  <div class="card warn">
+    <p>Le sue risposte sono state registrate. Non vengono mostrati punteggi: la valutazione spetta al clinico.</p>
+  </div>
+  ${exists ? `
+  <div class="card">
+    <p><b>Se sta usando il suo dispositivo personale</b>, invii il file con le risposte al clinico e poi lo cancelli da qui.</p>
+    <button class="btn primary" onclick="sendRecord('${lastId}')">Invia le risposte al clinico</button>
+    <button class="btn danger" onclick="removeLocal('${lastId}')">Cancella da questo dispositivo</button>
+    <p class="mute small">Se invece sta compilando sul dispositivo del clinico, non serve fare altro.</p>
+  </div>` : ''}
+  <button class="btn" onclick="go('home')">Torna all'inizio</button>`;
+}
+
+function payloadOf(r) {
+  // Il file del paziente contiene SOLO le risposte, mai punteggi.
+  return { tipo: 'dbas16-risposte', versione: 1, record: Object.assign({ id: r.id, code: r.code, completedAt: r.completedAt, answers: r.answers }, r.forma === 'ridotta' ? { forma: 'ridotta' } : {}) };
+}
+async function sendRecord(id) {
+  const r = db.records.find((x) => x.id === id); if (!r) return;
+  const name = `dbas16_${slug(r.code)}_${r.completedAt.slice(0, 10)}.json`;
+  const text = JSON.stringify(payloadOf(r), null, 2);
+  try {
+    const file = new File([text], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Risposte DBAS-16' }); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  download(name, text, 'application/json');
+}
+function removeLocal(id) {
+  if (!confirm('Cancellare le risposte da questo dispositivo? Assicuratevi di averle già inviate al clinico.')) return;
+  db.records = db.records.filter((r) => r.id !== id); persist(); lastId = null; go('home');
+}
+
+/* ---------- CLINICO ---------- */
+/*@clinico*/
+async function sha(s) {
+  if (window.crypto && crypto.subtle) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return 'x' + h;   // ripiego se manca crypto.subtle
+}
+function ensureScoring() {
+  return new Promise((res, rej) => {
+    if (window.DBAS) return res();
+    const s = document.createElement('script'); s.src = 'scoring.js'; s.onload = res; s.onerror = () => rej(new Error('scoring'));
+    document.head.appendChild(s);
+  });
+}
+function openClinician() { go(unlocked ? 'list' : 'lock'); if (unlocked) openList(); }
+async function openList() { try { await ensureScoring(); } catch (e) { alert('Impossibile caricare il calcolo dei punteggi.'); return; } go('list'); }
+
+function vLock() {
+  const first = !db.pin;
+  return `
+  <h1>Area clinico</h1>
+  <div class="card">
+    ${first ? `
+      <p>Imposti un PIN per proteggere l'accesso ai punteggi (almeno 4 cifre).</p>
+      <label for="p1">Nuovo PIN</label><input id="p1" type="password" inputmode="numeric" autocomplete="new-password">
+      <label for="p2">Ripeta il PIN</label><input id="p2" type="password" inputmode="numeric" autocomplete="new-password">
+      <button class="btn primary" onclick="setPin()">Imposta e accedi</button>` : `
+      <label for="p1">PIN</label><input id="p1" type="password" inputmode="numeric" autocomplete="current-password" onkeydown="if(event.key==='Enter')checkPin()">
+      <button class="btn primary" onclick="checkPin()">Accedi</button>`}
+  </div>
+  <button class="link" onclick="go('home')">Indietro</button>`;
+}
+async function setPin() {
+  const a = $('p1').value, b = $('p2').value;
+  if (a.length < 4) return alert('Il PIN deve avere almeno 4 caratteri.');
+  if (a !== b) return alert('I due PIN non coincidono.');
+  const salt = uid(); db.pin = { salt, hash: await sha(salt + a) }; persist();
+  unlocked = true; touchIdle(); openList();
+}
+async function checkPin() {
+  const a = $('p1').value;
+  if (await sha(db.pin.salt + a) !== db.pin.hash) { alert('PIN errato.'); $('p1').value = ''; return; }
+  unlocked = true; touchIdle(); openList();
+}
+function lockNow() { unlocked = false; selId = null; clearTimeout(idleTimer); go('home'); }
+
+function vList() {
+  const codesL = [...new Set(db.records.map((r) => normK(r.code)))].sort((a, b) => a.localeCompare(b, 'it', { numeric: true }));
+  if (filtCode && !codesL.includes(filtCode)) filtCode = '';
+  const recs = db.records.filter((r) => !filtCode || normK(r.code) === filtCode).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  const rows = recs.map((r) => {
+    const s = DBAS.scoreRec(r);
+    return `<button class="rec" onclick="selId='${r.id}';go('detail')">
+      <b>${esc(r.code || 'Senza codice')} <span class="badge ${r.reviewed ? 'done' : ''}">${r.reviewed ? 'valutato' : 'da valutare'}</span></b>
+      <span class="mute small">${fmt(r.completedAt)} · ${s ? 'media ' + num(s.media) + (s.oltreCutoff ? ' · sopra il cut-off' : ' · sotto il cut-off') : 'dati incompleti'}</span></button>`;
+  }).join('');
+  return `
+  <div class="top"><h1>Area clinico</h1><button class="link" onclick="lockNow()">Blocca</button></div>
+  <p class="mute small">Compilazioni su questo dispositivo: ${db.records.length}${filtCode ? ` · mostrate: ${recs.length}` : ''}</p>
+  ${filterCard(codesL)}
+  ${rows || '<div class="card mute">Nessuna compilazione. Importi i file inviati dai pazienti oppure faccia compilare qui.</div>'}
+  <div class="card">
+    <button class="btn" onclick="$('file').click()">Importa risposte (JSON o CSV)</button>
+    <button class="btn" onclick="exportCsv()" ${recs.length ? '' : 'disabled'}>Esporta tutto in CSV (con punteggi)</button>
+    <button class="btn" onclick="startForm()">Nuova compilazione su questo dispositivo</button>
+    <button class="btn" onclick="go('settings')">Impostazioni</button>
+  </div>
+  <button class="link" onclick="go('home')">Torna alla home</button>`;
+}
+
+function vDetail() {
+  const r = db.records.find((x) => x.id === selId);
+  if (!r) return vList();
+  const s = DBAS.scoreRec(r);
+  if (!s) return `<div class="card">Dati incompleti o non validi.</div><button class="btn" onclick="go('list')">Indietro</button>`;
+  const subs = s.sottoscale.map((x) => `<tr><td>${esc(x.nome)}<br><span class="mute small">item ${x.items.join(', ')}</span></td><td class="n">${x.media == null ? '—' : num(x.media)}</td></tr>`).join('');
+  const items = ITEMS.map((t, i) => `<tr><td class="n">${i + 1}</td><td>${esc(t)}</td><td class="n">${r.answers[i] === null ? '<span class="mute">non somministrata</span>' : '<b>' + r.answers[i] + '</b>'}</td></tr>`).join('');
+  const cf = DBAS.confronto(r);
+  const confr = cf ? `<div class="card"><b>Confronto con la forma ridotta</b>
+    <p class="mute small" style="margin:.2em 0 .6em">Che cosa avrebbe dato la forma ridotta (${DBAS.FORMA_RIDOTTA.length} affermazioni su 16) con le stesse risposte.</p>
+    <table><tbody><tr><td>Somma delle ${DBAS.FORMA_RIDOTTA.length} affermazioni</td><td class="n">${cf.somma}</td></tr>
+    <tr><td>Media stimata</td><td class="n"><b>${num(cf.stima)}</b> (completa ${num(cf.completo)}; scostamento ${cf.diff > 0 ? '+' : ''}${num(cf.diff)})</td></tr>
+    <tr><td>Cut-off (media &gt; ${num(DBAS.CUTOFF, 1)})</td><td class="n"><b>${cf.stessoCutoff ? 'concorde' : 'DISCORDE'}</b> (forma ridotta: ${cf.stima > DBAS.CUTOFF ? 'sopra' : 'sotto'}; completa: ${cf.completo > DBAS.CUTOFF ? 'sopra' : 'sotto'})</td></tr></tbody></table></div>` : '';
+  return `
+  <div class="top noprint"><button class="link" onclick="go('list')">‹ Elenco</button></div>
+  <h1>DBAS-16 – Report</h1>
+  <p class="mute">Codice: <b>${esc(r.code || '—')}</b> · Compilato il ${fmt(r.completedAt)}${r.source === 'importato' ? ' · importato' : ''}</p>
+  <div class="card"><div class="kpis">
+    <div><div class="mute small">${s.stima ? 'Punteggio medio STIMATO da forma ridotta (0–10)' : 'Punteggio medio (0–10)'}</div><div class="big">${num(s.media)}</div></div>
+    <div><div class="mute small">Totale (0–160)${s.stima ? ' · stimato' : ''}</div><div class="big">${s.totale}</div></div>
+  </div>
+  <p class="mute small">${s.stima ? `Stima della media dalla somma delle ${DBAS.FORMA_RIDOTTA.length} affermazioni somministrate (conversione lineare). ` : ''}Media = totale ÷ 16. Valori più alti indicano credenze più disfunzionali sul sonno.</p>
+  <div class="warn" style="margin-top:12px"><b>${s.oltreCutoff ? 'Sopra il cut-off' : 'Sotto il cut-off'}</b> (soglia &gt; ${num(s.cutoff, 1)} sul punteggio medio)
+    <p class="mute small" style="margin:.3em 0 0">${s.oltreCutoff ? 'Il livello di credenze disfunzionali sul sonno è compatibile con insonnia clinicamente significativa.' : 'Il livello di credenze disfunzionali sul sonno è inferiore alla soglia associata a insonnia clinicamente significativa.'} Nei campioni di sola insonnia primaria o di pazienti medici, selezionati con criteri più stringenti, può essere utile una soglia leggermente inferiore.</p></div></div>
+  <div class="card"><b>Sottoscale (media)</b><table><tbody>${subs}</tbody></table></div>
+  ${confr}<div class="card"><b>Risposte${r.forma === 'ridotta' ? ' (forma ridotta)' : ''}</b><table><thead><tr><th class="n">#</th><th>Affermazione</th><th class="n">0–10</th></tr></thead><tbody>${items}</tbody></table></div>
+  <div class="card"><label for="note" style="margin-top:0">Note del clinico</label>
+    <textarea id="note" class="noprint" oninput="saveNote(this.value)">${esc(r.note)}</textarea>
+    <div class="print-only" id="notePrint" style="white-space:pre-wrap">${esc(r.note) || '—'}</div>
+    <label class="noprint" style="font-weight:400"><input type="checkbox" ${r.reviewed ? 'checked' : ''} onchange="setReviewed(this.checked)"> Segna come valutato</label>
+  </div>
+  <div class="noprint">
+    ${(() => { const n = db.records.filter((x) => normK(x.code) === normK(r.code)).length; return (n > 1 ? `<button class="btn primary" onclick="reportPdf('all')">Report PDF con lo storico di ${esc(normK(r.code))} (${n} compilazioni)</button>` : '') + `<button class="btn${n > 1 ? '' : ' primary'}" onclick="reportPdf('one')">Report PDF di questa compilazione</button>`; })()}
+    <button class="btn" onclick="syncNote();window.print()">Stampa questa pagina</button>
+    <button class="btn danger" onclick="delRecord()">Elimina questa compilazione</button>
+  </div>
+  <p class="mute small">Testi: traduzione italiana di Palagini, da «Misurare il sonno. Repertorio delle scale di valutazione dei disturbi del sonno». Sottoscale secondo Morin et al. (2007). Cut-off &gt; 3,8 secondo Carney et al. (2010), J Psychosom Res 68:57–65. Il punteggio è uno strumento di supporto e non costituisce diagnosi.</p>`;
+}
+function saveNote(v) {
+  const r = db.records.find((x) => x.id === selId);
+  if (r) { r.note = v; persist(); }
+  const p = $('notePrint'); if (p) p.textContent = v.trim() ? v : '—';
+}
+function syncNote() { const t = $('note'); if (t && view === 'detail') saveNote(t.value); }
+window.addEventListener('beforeprint', syncNote);
+function setReviewed(v) { const r = db.records.find((x) => x.id === selId); if (r) { r.reviewed = v; persist(); } }
+function delRecord() {
+  if (!confirm('Eliminare definitivamente questa compilazione?')) return;
+  db.records = db.records.filter((x) => x.id !== selId); persist(); selId = null; go('list');
+}
+
+function vSettings() {
+  return `
+  <h1>Impostazioni</h1>
+  <div class="card"><b>Cambia PIN</b>
+    <label for="o">PIN attuale</label><input id="o" type="password" inputmode="numeric">
+    <label for="n1">Nuovo PIN</label><input id="n1" type="password" inputmode="numeric">
+    <label for="n2">Ripeta il nuovo PIN</label><input id="n2" type="password" inputmode="numeric">
+    <button class="btn primary" onclick="changePin()">Salva nuovo PIN</button></div>
+  <div class="card"><b>Dati</b>
+    <p class="mute small">I dati restano solo su questo dispositivo (archivio locale del browser).</p>
+    <button class="btn danger" onclick="wipeAll()">Cancella tutte le compilazioni</button></div>
+  <button class="link" onclick="go('list')">Indietro</button>`;
+}
+async function changePin() {
+  if (await sha(db.pin.salt + $('o').value) !== db.pin.hash) return alert('PIN attuale errato.');
+  const a = $('n1').value; if (a.length < 4) return alert('Il PIN deve avere almeno 4 caratteri.');
+  if (a !== $('n2').value) return alert('I due PIN non coincidono.');
+  const salt = uid(); db.pin = { salt, hash: await sha(salt + a) }; persist(); alert('PIN aggiornato.'); go('list');
+}
+function wipeAll() {
+  if (!confirm('Cancellare TUTTE le compilazioni da questo dispositivo? L\'operazione è irreversibile.')) return;
+  db.records = []; persist(); go('list');
+}
+
+/* ---------- REPORT PDF CON STORICO DEL PAZIENTE ---------- */
+let filtCode = '';
+const normK = (c) => String(c ?? '').trim().toUpperCase() || 'SENZA CODICE';
+function filterCard(codesL) {
+  if (!db.records.length) return '';
+  const target = filtCode || (codesL.length === 1 ? codesL[0] : '');
+  const opts = codesL.map((c) => `<option value="${esc(c)}" ${c === filtCode ? 'selected' : ''}>${esc(c)} (${db.records.filter((r) => normK(r.code) === c).length})</option>`).join('');
+  return `<div class="card"><label for="fc" style="margin-top:0">Paziente</label>
+    <select id="fc" onchange="filtCode=this.value;render()" style="width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px">
+      <option value="">Tutti i pazienti</option>${opts}</select>
+    <button class="btn primary" ${target ? '' : 'disabled'} onclick="reportPdf('filter')">Report PDF con lo storico del paziente</button>
+    ${target ? '' : '<p class="mute small" style="margin:0">Scelga un paziente per il report con tutte le sue compilazioni.</p>'}</div>`;
+}
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const ex = document.querySelector(`script[data-src="${src}"]`);
+    if (ex) { if (ex.dataset.ok) return res(); ex.addEventListener('load', res); ex.addEventListener('error', rej); return; }
+    const sc = document.createElement('script'); sc.src = src; sc.dataset.src = src;
+    sc.onload = () => { sc.dataset.ok = '1'; res(); }; sc.onerror = () => rej(new Error(src));
+    document.head.appendChild(sc);
+  });
+}
+async function reportPdf(mode) {
+  if (view === 'detail') syncNote();
+  try { await loadScript('../../vendor/jspdf.umd.min.js'); await loadScript('storico.js'); }
+  catch (e) { alert('Impossibile caricare il generatore di PDF.'); return; }
+  let code;
+  if (mode === 'one' || mode === 'all') {
+    const r = db.records.find((x) => x.id === selId); if (!r) return;
+    if (mode === 'one') return Storico.open(REPORT_CFG([r]), [r], normK(r.code));
+    code = normK(r.code);
+  } else {
+    const codesL = [...new Set(db.records.map((r) => normK(r.code)))];
+    code = filtCode || (codesL.length === 1 ? codesL[0] : '');
+    if (!code) return;
+  }
+  const recs = db.records.filter((x) => normK(x.code) === code);
+  Storico.open(REPORT_CFG(recs), recs, code);
+}
+function REPORT_CFG() {
+  const f = Storico.fnum;
+  return {
+    test: 'DBAS-16', nome: 'Dysfunctional Beliefs and Attitudes about Sleep (16 item)', fileTag: 'DBAS16',
+    score: (r) => DBAS.scoreRec(r),
+    main: { label: 'Media (0–10)', min: 0, max: 10, ticks: [0, 2, 4, 6, 8, 10], dec: 2, value: (s) => s.media },
+    cutoff: { value: DBAS.CUTOFF, label: 'cut-off ' + f(DBAS.CUTOFF, 1) }, bands: null,
+    interp: (s) => (s.oltreCutoff ? 'Sopra il cut-off' : 'Sotto il cut-off') + ' (media > ' + f(s.cutoff, 1) + ') · totale ' + s.totale + '/160',
+    groups: [{ title: 'Sottoscale (media 0–10)', rows: DBAS.SUB.map((x, k) => ({ label: x.nome + ' (item ' + x.items.join(', ') + ')', dec: 2, value: (s) => s.sottoscale[k].media })) }],
+    items: () => ({ title: 'Risposte ai singoli item (0–10)', rows: ITEMS.map((t, i) => ({ label: (i + 1) + '. ' + t, value: (r) => r.answers[i] === null ? '-' : String(r.answers[i]) })) }),
+    legend: "Risposte: 0 = fortemente in disaccordo; 10 = completamente d'accordo. Media = totale / 16; valori più alti indicano credenze più disfunzionali sul sonno.",
+    refs: 'Testi: traduzione italiana di Palagini, «Misurare il sonno. Repertorio delle scale di valutazione dei disturbi del sonno». Sottoscale secondo Morin et al. (2007). Cut-off > 3,8 secondo Carney et al. (2010), J Psychosom Res 68:57–65. Il punteggio è uno strumento di supporto e non costituisce diagnosi.'
+  };
+}
+
+/* ---------- IMPORT / EXPORT ---------- */
+function csvCell(v) { const s = String(v ?? ''); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function exportCsv() {
+  const head = ['id', 'codice', 'data_compilazione', ...ITEMS.map((_, i) => 'i' + (i + 1)), 'totale', 'media', 'oltre_cutoff', ...DBAS.SUB.map((s) => s.key), 'valutato', 'note_clinico', 'forma', 'ridotta_somma', 'ridotta_media_stimata', 'ridotta_scostamento', 'ridotta_cutoff_concorde'];
+  const lines = [head.join(',')];
+  db.records.slice().sort((a, b) => a.completedAt.localeCompare(b.completedAt)).forEach((r) => {
+    const s = DBAS.scoreRec(r);
+    lines.push([r.id, r.code, r.completedAt, ...r.answers, s ? s.totale : '', s ? s.media.toFixed(3) : '', s ? (s.oltreCutoff ? 'si' : 'no') : '',
+      ...DBAS.SUB.map((_, k) => (s && s.sottoscale[k].media != null ? s.sottoscale[k].media.toFixed(3) : '')), r.reviewed ? 'si' : 'no', r.note, r.forma === 'ridotta' ? 'ridotta' : 'completa', ...(() => { const c = DBAS.confronto(r); return c ? [c.somma, c.stima.toFixed(3), c.diff.toFixed(3), c.stessoCutoff ? 'si' : 'no'] : [s ? s.somma : '', s ? s.media.toFixed(3) : '', '', '']; })()].map(csvCell).join(','));
+  });
+  download(`dbas16_export_${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + lines.join('\n'), 'text/csv;charset=utf-8');
+}
+function parseCsv(text) {
+  text = text.replace(/^﻿/, '');
+  const first = text.split(/\r?\n/)[0] || ''; const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x.trim() !== ''));
+}
+function recordsFromCsv(text) {
+  const rows = parseCsv(text); if (rows.length < 2) return [];
+  const h = rows[0].map((x) => x.trim().toLowerCase()); const ix = (n) => h.indexOf(n);
+  const out = [];
+  rows.slice(1).forEach((r) => {
+    const forma = ix('forma') >= 0 && r[ix('forma')].trim() === 'ridotta' ? 'ridotta' : 'completa';
+    const answers = ITEMS.map((_, i) => { const k = ix('i' + (i + 1)); if (k < 0) return NaN; if (forma === 'ridotta' && r[k].trim() === '') return null; return parseInt(r[k], 10); });
+    if (!DBAS.validR(answers, forma)) return;
+    const d = ix('data_compilazione') >= 0 ? new Date(r[ix('data_compilazione')]) : new Date();
+    out.push({ id: (ix('id') >= 0 && r[ix('id')]) || uid(), code: ix('codice') >= 0 ? r[ix('codice')].trim() : '',
+      completedAt: isNaN(d) ? new Date().toISOString() : d.toISOString(), answers, ...(forma === 'ridotta' ? { forma } : {}), source: 'importato',
+      note: ix('note_clinico') >= 0 ? r[ix('note_clinico')] : '', reviewed: ix('valutato') >= 0 && /^(si|sì|1|true)$/i.test(r[ix('valutato')].trim()) });
+  });
+  return out;
+}
+function recordsFromJson(text) {
+  const j = JSON.parse(text); const arr = Array.isArray(j) ? j : [j]; const out = [];
+  arr.forEach((p) => {
+    const r = p && p.record ? p.record : p;
+    if (!r || !DBAS.validR(r.answers, r.forma)) return;
+    out.push({ id: r.id || uid(), code: (r.code || '').toString(), completedAt: r.completedAt || new Date().toISOString(),
+      answers: r.answers, ...(r.forma === 'ridotta' ? { forma: 'ridotta' } : {}), source: 'importato', note: r.note || '', reviewed: !!r.reviewed });
+  });
+  return out;
+}
+$('file').addEventListener('change', async (e) => {
+  let added = 0, skipped = 0;
+  for (const f of e.target.files) {
+    try {
+      const t = await f.text();
+      const recs = /\.csv$/i.test(f.name) ? recordsFromCsv(t) : recordsFromJson(t);
+      if (!recs.length) skipped++;
+      recs.forEach((r) => { if (db.records.some((x) => x.id === r.id)) skipped++; else { db.records.push(r); added++; } });
+    } catch (err) { skipped++; }
+  }
+  e.target.value = ''; persist();
+  alert(`Importate: ${added}. Non importate (duplicate o non valide): ${skipped}.`);
+  if (view === 'list') render();
+});
+
+/*@/clinico*/
+/* ====================== AVVIO ====================== */
+render();
+if (false) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<div class="copyright-mc" style="text-align:center;font-size:12px;line-height:1.4;color:#888;padding:18px 12px calc(18px + env(safe-area-inset-bottom));">&copy; 2026 Maurizio Ciampa</div>
+</body>
+</html>

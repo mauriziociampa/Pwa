@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DBAS-16">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>DBAS-16</title>
+<style>
+:root{--bg:#f4f7f9;--card:#fff;--ink:#14212b;--mute:#586873;--line:#d9e2e8;--acc:#0f6e78;--acc-ink:#fff;--soft:#e3f1f3;--danger:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1418;--card:#151e24;--ink:#e8eef2;--mute:#92a3af;--line:#26343d;--acc:#41b7c4;--acc-ink:#04252a;--soft:#12313a;--danger:#ff8a80}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+h1{font-size:1.5rem;margin:.2em 0 .1em;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:1.2em 0 .4em}
+p{margin:.5em 0}
+.mute{color:var(--mute)}.small{font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;padding:14px 16px;border-radius:14px;margin:10px 0;text-align:center;cursor:pointer}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{display:inline-block;width:auto;padding:9px 14px;margin:4px 6px 4px 0;font-size:.9rem}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-weight:600;padding:10px 0;cursor:pointer}
+.row{display:flex;gap:10px}.row>*{flex:1}
+input[type=text],input[type=password],input[type=tel],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 18px}
+.bar>i{display:block;height:100%;background:var(--acc)}
+.q{font-size:1.2rem;line-height:1.45;margin:6px 0 20px;min-height:7.5em}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.scale button{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:1rem;padding:0;height:46px;border-radius:9px;cursor:pointer}
+.scale button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:.78rem;color:var(--mute);margin:8px 0 18px}
+.ends span:last-child{text-align:right}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--acc)}
+.badge.done{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.rec{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.rec b{display:block}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.big{font-size:2.2rem;font-weight:700;line-height:1.1}
+.kpis{display:flex;gap:12px}.kpis>div{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center}
+.warn{border-left:4px solid var(--acc);padding-left:12px}
+.print-only{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .noprint{display:none!important}.print-only{display:block}
+  .card{border:1px solid #bbb;break-inside:avoid}
+  #app{max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="file" accept=".json,.csv,application/json,text/csv" multiple hidden>
+
+<script>
+'use strict';
+const ITEMS = [
+  "Ho bisogno di 8 ore di sonno per sentirmi fresco, riposato e per poter avere un buon rendimento durante il giorno.",
+  "Quando non dormo a sufficienza durante la notte, ho bisogno di recuperare facendo dei sonnellini durante il giorno o dormendo di più la notte successiva.",
+  "Sono preoccupato che l'insonnia cronica possa avere delle conseguenze gravi per la mia salute fisica.",
+  "Temo di perdere il controllo sulla mia capacità di dormire.",
+  "Dopo una notte in cui ho dormito male, so che questo interferirà con le mie attività del giorno dopo.",
+  "Per essere sveglio e funzionare bene durante il giorno, credo che farei meglio a prendere un sonnifero piuttosto che dormire male durante la notte.",
+  "Quando mi sento irritabile, depresso o ansioso durante il giorno, so che è soprattutto perché non ho dormito bene la notte prima.",
+  "Quando dormo male una notte i miei orari di sonno saranno disturbati per l'intera settimana.",
+  "Se la notte non dormo a sufficienza, il giorno dopo riesco a malapena a funzionare.",
+  "Non riesco mai a prevedere se la notte dormirò bene o male.",
+  "Non sono capace di gestire le conseguenze di un sonno disturbato.",
+  "Quando mi sento stanco, senza energie, o mi sembra di funzionare male durante il giorno, in genere dipende dal non aver dormito bene la notte prima.",
+  "Credo che l'insonnia sia essenzialmente dovuta a squilibri della chimica del corpo.",
+  "Sento che l'insonnia mi sta rovinando la capacità di godermi la vita e mi impedisce di fare quello che vorrei.",
+  "I farmaci sono probabilmente l'unica soluzione per l'insonnia.",
+  "Dopo una notte di un sonno poco riposante evito o annullo i miei impegni (sociali e familiari)."
+];
+/* Forma ridotta: 10 affermazioni su 16 (2, 4, 5, 6, 8, 10, 11, 13, 14, 16), indici 0-based */
+const FORMA_RIDOTTA = [1, 3, 4, 5, 7, 9, 10, 12, 13, 15];
+const seqOf = (forma) => forma === 'ridotta' ? FORMA_RIDOTTA : ITEMS.map((_, i) => i);
+const LS = 'dbas16.v1';
+const PATIENT_ONLY = true;
+
+let db = load();
+let view = 'home';
+let pf = null;
+let lastId = null;
+let unlocked = false;
+let selId = null;
+let idleTimer = null;
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(LS)); if (d && Array.isArray(d.records)) return d; } catch (e) {}
+  return { pin: null, records: [] };
+}
+function persist() {
+  try { localStorage.setItem(LS, JSON.stringify(db)); }
+  catch (e) { alert('Impossibile salvare i dati su questo dispositivo (spazio o permessi).'); }
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmt = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }); };
+const num = (x, d = 2) => Number(x).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+const slug = (s) => String(s || 'senza-codice').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'senza-codice';
+
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function go(v) { view = v; render(); window.scrollTo(0, 0); }
+
+function touchIdle() {
+  clearTimeout(idleTimer);
+  if (!unlocked) return;
+  idleTimer = setTimeout(() => { if (unlocked) lockNow(); }, 10 * 60 * 1000);
+}
+document.addEventListener('pointerdown', touchIdle);
+
+function render() {
+  const app = $('app');
+  const fn = { home: vHome, intro: vIntro, q: vQuestion, done: vDone,  }[view] || vHome;
+  app.innerHTML = fn();
+  if (view === 'intro' && $('code')) $('code').value = pf.code;
+}
+
+function vHome() {
+  return `
+  <h1>DBAS-16</h1>
+  <p class="mute">Questionario sulle credenze e sugli atteggiamenti riguardo al sonno.</p>
+  <div class="card">
+    <p>Il questionario richiede circa 5 minuti. Al termine le sue risposte verranno consegnate al clinico, che le valuterà.</p>
+    <button class="btn primary" onclick="startForm()">Compila il questionario</button>
+  </div>
+  `;
+}
+
+function startForm() {
+  const q = new URLSearchParams(location.search).get('forma');
+  pf = { code: '', idx: 0, forma: q === 'ridotta' ? 'ridotta' : 'completa', answers: Array(16).fill(null) }; go('intro');
+}
+
+function vIntro() {
+  return `
+  <h1>Prima di iniziare</h1>
+  <div class="card">
+    <p>Di seguito sono elencate diverse affermazioni relative a idee o atteggiamenti che le persone hanno rispetto al sonno. Per favore indichi il suo grado di accordo o disaccordo per ciascuna affermazione, selezionando il numero che meglio corrisponde alle sue convinzioni personali (<b>0</b> = fortemente in disaccordo, <b>10</b> = completamente d'accordo).</p>
+    <p>Non ci sono risposte giuste o sbagliate. Per favore risponda a tutte le affermazioni, anche se non corrispondono esattamente alla sua esperienza.</p>
+    <label for="code">Codice o iniziali (come indicato dal clinico)</label>
+    <input type="text" id="code" autocomplete="off" autocapitalize="characters" oninput="pf.code=this.value">
+    <label for="forma">Versione del questionario (come indicato dal clinico)</label>
+    <select id="forma" onchange="pf.forma=this.value" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+      <option value="completa" ${pf.forma === 'ridotta' ? '' : 'selected'}>Completa (16 affermazioni)</option>
+      <option value="ridotta" ${pf.forma === 'ridotta' ? 'selected' : ''}>Ridotta (10 affermazioni)</option></select>
+  </div>
+  <button class="btn primary" onclick="go('q')">Inizia</button>
+  <button class="link" onclick="pf=null;go('home')">Annulla</button>`;
+}
+
+function vQuestion() {
+  const sq = seqOf(pf.forma), p = pf.idx, i = sq[p], v = pf.answers[i], last = p === sq.length - 1;
+  let btns = '';
+  for (let n = 0; n <= 10; n++) btns += `<button class="${v === n ? 'on' : ''}" onclick="answer(${n})" aria-label="${n}">${n}</button>`;
+  return `
+  <div class="top"><span class="mute small">Affermazione ${p + 1} di ${sq.length}</span>
+  <button class="link small" onclick="if(confirm('Interrompere la compilazione? Le risposte date andranno perse.')){pf=null;go('home')}">Esci</button></div>
+  <div class="bar"><i style="width:${(p / sq.length) * 100}%"></i></div>
+  <p class="q">${esc(ITEMS[i])}</p>
+  <div class="scale" role="group" aria-label="Da 0 a 10">${btns}</div>
+  <div class="ends"><span>0 = fortemente in disaccordo</span><span>10 = completamente d'accordo</span></div>
+  <div class="row">
+    <button class="btn" onclick="prev()" ${p === 0 ? 'disabled' : ''}>Indietro</button>
+    <button class="btn primary" onclick="next()" ${v === null ? 'disabled' : ''}>${last ? 'Concludi' : 'Avanti'}</button>
+  </div>`;
+}
+
+function answer(n) { pf.answers[seqOf(pf.forma)[pf.idx]] = n; render(); }
+function prev() { if (pf.idx > 0) { pf.idx--; render(); window.scrollTo(0, 0); } }
+function next() {
+  const sq = seqOf(pf.forma);
+  if (pf.answers[sq[pf.idx]] === null) return;
+  if (pf.idx < sq.length - 1) { pf.idx++; render(); window.scrollTo(0, 0); return; }
+  if (sq.some((k) => pf.answers[k] === null)) { alert('Manca almeno una risposta.'); return; }
+  const rec = { id: uid(), code: pf.code.trim(), completedAt: new Date().toISOString(), answers: pf.answers.slice(), source: 'locale', note: '', reviewed: false };
+  if (pf.forma === 'ridotta') rec.forma = 'ridotta';
+  db.records.push(rec); persist();
+  lastId = rec.id; pf = null; go('done');
+}
+
+function vDone() {
+  const exists = db.records.some((r) => r.id === lastId);
+  return `
+  <h1>Grazie</h1>
+  <div class="card warn">
+    <p>Le sue risposte sono state registrate. Non vengono mostrati punteggi: la valutazione spetta al clinico.</p>
+  </div>
+  ${exists ? `
+  <div class="card">
+    <p><b>Se sta usando il suo dispositivo personale</b>, invii il file con le risposte al clinico e poi lo cancelli da qui.</p>
+    <button class="btn primary" onclick="sendRecord('${lastId}')">Invia le risposte al clinico</button>
+    <button class="btn danger" onclick="removeLocal('${lastId}')">Cancella da questo dispositivo</button>
+    <p class="mute small">Se invece sta compilando sul dispositivo del clinico, non serve fare altro.</p>
+  </div>` : ''}
+  <button class="btn" onclick="go('home')">Torna all'inizio</button>`;
+}
+
+function payloadOf(r) {
+  return { tipo: 'dbas16-risposte', versione: 1, record: Object.assign({ id: r.id, code: r.code, completedAt: r.completedAt, answers: r.answers }, r.forma === 'ridotta' ? { forma: 'ridotta' } : {}) };
+}
+async function sendRecord(id) {
+  const r = db.records.find((x) => x.id === id); if (!r) return;
+  const name = `dbas16_${slug(r.code)}_${r.completedAt.slice(0, 10)}.json`;
+  const text = JSON.stringify(payloadOf(r), null, 2);
+  try {
+    const file = new File([text], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Risposte DBAS-16' }); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  download(name, text, 'application/json');
+}
+function removeLocal(id) {
+  if (!confirm('Cancellare le risposte da questo dispositivo? Assicuratevi di averle già inviate al clinico.')) return;
+  db.records = db.records.filter((r) => r.id !== id); persist(); lastId = null; go('home');
+}
+
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<div class="copyright-mc" style="text-align:center;font-size:12px;line-height:1.4;color:#888;padding:18px 12px calc(18px + env(safe-area-inset-bottom));">&copy; 2026 Maurizio Ciampa</div>
+</body>
+</html>

@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><script src="../../studio-ponte.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QSD">
+<title>QSD · Disturbi del sonno – Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root {
+  --bg: #f5f3ee; --surface: #fff; --ink: #1d2a30; --muted: #5d6b71; --line: #dcd8cf;
+  --accent: #1f4e5f; --accent-soft: #e3edf0; --warn: #b5641c; --warn-soft: #fbeee0;
+  --danger: #a33a32; --ok: #2f6b45; --ok-soft: #e4f1e8; --radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+h1 { font-size: 1.35rem; margin: 0 0 .3rem; }
+h2 { font-size: 1.1rem; margin: 1.4rem 0 .6rem; }
+h3 { font-size: 1rem; margin: 1rem 0 .4rem; }
+.sub, .muted { color: var(--muted); }
+.sub { margin: 0 0 1rem; }
+header { background: var(--accent); color: #fff; padding: calc(env(safe-area-inset-top) + 10px) 16px 0; position: sticky; top: 0; z-index: 10; }
+.brand { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+.brand img { width: 30px; height: 30px; border-radius: 7px; }
+.brand small { display: block; opacity: .75; font-size: .78rem; }
+nav { display: flex; gap: 2px; max-width: 760px; margin: 10px auto 0; overflow-x: auto; scrollbar-width: none; }
+nav a { color: #fff; opacity: .8; text-decoration: none; padding: 9px 13px; border-radius: 8px 8px 0 0; white-space: nowrap; font-size: .93rem; }
+nav a.active { background: var(--bg); color: var(--accent); opacity: 1; font-weight: 600; }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px calc(env(safe-area-inset-bottom) + 40px); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.spacer { flex: 1; }
+button, .btn { font: inherit; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+button.secondary, .btn.secondary { background: var(--surface); color: var(--accent); }
+button.danger { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+button.small { padding: 5px 10px; font-size: .88rem; border-radius: 8px; }
+button.block { width: 100%; }
+button:disabled { opacity: .4; cursor: default; }
+input, select { font: inherit; color: var(--ink); padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; width: 100%; }
+label.f { display: flex; flex-direction: column; gap: 5px; font-size: .9rem; color: var(--muted); }
+.instr { background: var(--accent-soft); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 14px 10px; margin-bottom: 10px; }
+.item.missing { border-color: var(--warn); box-shadow: 0 0 0 2px var(--warn-soft); }
+.item .q { font-weight: 600; margin-bottom: 10px; display: flex; gap: 8px; }
+.item .q span.n { color: var(--muted); font-weight: 500; min-width: 1.4em; }
+.opts { display: grid; gap: 6px; }
+.opt { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.opt input { width: auto; margin: 0; accent-color: var(--accent); transform: scale(1.15); }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt b { min-width: 1em; color: var(--accent); }
+.progress { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 6px 0 14px; }
+.progress div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+.done { text-align: center; padding: 26px 16px; }
+.done .tick { width: 56px; height: 56px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); font-size: 30px; line-height: 56px; margin: 0 auto 10px; }
+.stack { display: grid; gap: 8px; max-width: 360px; margin: 16px auto 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: #faf9f6; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.click { cursor: pointer; } tr.click:hover { background: var(--accent-soft); }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: .8rem; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.badge.b1 { background: var(--ok-soft); color: var(--ok); }
+.badge.b2 { background: #f6f1dc; color: #7a6312; }
+.badge.b3 { background: var(--warn-soft); color: var(--warn); }
+.badge.b4 { background: #f7dcd8; color: var(--danger); }
+.badge.te { background: #e2e4f6; color: #3d4286; }
+.badge.tn { background: #eceff1; color: #4a5a62; }
+.badge.tm { background: #faeed2; color: #8a5a00; }
+.empty { text-align: center; color: var(--muted); padding: 30px 12px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; }
+.modal { position: fixed; inset: 0; background: rgba(20,30,35,.45); z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 5vh 12px; overflow-y: auto; }
+.modal[hidden] { display: none; }
+.modal-box { background: var(--surface); border-radius: 14px; padding: 20px; width: 100%; max-width: 600px; position: relative; }
+.modal-close { position: absolute; right: 8px; top: 6px; background: transparent; border: 0; color: var(--muted); font-size: 1.6rem; padding: 2px 8px; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 60; max-width: 90vw; }
+.chart { width: 100%; max-width: 560px; height: auto; display: block; }
+#print-area { display: none; }
+.grp { font-size: 1rem; color: var(--accent); margin: 1.4rem 0 .6rem; padding-bottom: 4px; border-bottom: 2px solid var(--accent-soft); }
+.grp[hidden], .item[hidden] { display: none; }
+.opts.sino { grid-template-columns: 1fr 1fr; }
+#storico-sheet .btn { display: flex; width: 100%; margin: 6px 0; }
+#storico-sheet .btn:not(.primary) { background: var(--surface); color: var(--accent); }
+#storico-sheet .link { background: none; border: 0; color: var(--accent); font: inherit; font-weight: 600; padding: 10px 0; width: 100%; }
+@media print {
+  @page { size: A4; margin: 15mm 14mm; }
+  body { background: #fff; font-size: 10.5pt; }
+  header, main, .modal, .toast { display: none !important; }
+  #print-area { display: block; }
+  .rep h1 { font-size: 16pt; margin: 0; }
+  .rep h2 { font-size: 12pt; margin: 14pt 0 5pt; border-bottom: 1px solid #999; padding-bottom: 2pt; }
+  .rep .head { display: flex; justify-content: space-between; border-bottom: 2px solid #1f4e5f; padding-bottom: 6pt; margin-bottom: 8pt; }
+  .rep .meta { font-size: 9pt; color: #444; text-align: right; }
+  .rep table { font-size: 9.5pt; }
+  .rep th, .rep td { padding: 3pt 5pt; border-bottom: .5pt solid #bbb; }
+  .rep th { background: #eee !important; color: #000; text-transform: none; letter-spacing: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rep tr { break-inside: avoid; }
+  .rep .chart { max-width: 120mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rep .small { font-size: 8.5pt; color: #555; }
+  .rep .foot { margin-top: 14pt; font-size: 8pt; color: #666; border-top: .5pt solid #bbb; padding-top: 4pt; }
+  .rep .pb { break-before: page; }
+}
+.tag-studio{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#f2c94c;color:#3a2c00;font-size:.68em;font-weight:700;letter-spacing:.02em;vertical-align:middle}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icons/icon-192.png" alt=""><div><strong>QSD · Questionario sui disturbi del sonno<!--@clinico--><span class="tag-studio">Studio</span><!--@/clinico--></strong><small>Screening dell'insonnia e di altri disturbi</small></div></div>
+  <nav id="nav">
+    <a href="#compila" data-r="compila">Compila</a>
+    <a href="#storico" data-r="storico">Le mie compilazioni</a>
+    <!--@clinico--><a href="#clinico" data-r="clinico">Area clinico</a><!--@/clinico-->
+  </nav>
+</header>
+<main id="view"></main>
+<div id="modal" class="modal" hidden><div class="modal-box"><button class="modal-close" aria-label="Chiudi">×</button><div id="modal-body"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+<div id="print-area"></div>
+
+<!--@clinico--><script src="../../vendor/jspdf.umd.min.js"></script><!--@/clinico-->
+<!--@clinico--><script src="storico.js"></script><!--@/clinico-->
+<script>
+'use strict';
+/* ============================================================
+   CONTENUTI DEL QUESTIONARIO – QSD, Questionario sui Disturbi del Sonno
+   (Sleep Disorders Questionnaire, SDQ; Violani et al., 1999; validazione:
+   Violani et al., 2004, Brain Res Bull 63:415–421, Appendice A).
+   PROVVISORIO: traduzione di lavoro dell'Appendice A (in inglese); sostituire
+   con il testo italiano ufficiale se disponibile, mantenendo l'ordine.
+   Tipi di risposta: 'sino' (0 = no, 1 = sì), 'scelta' (indice dell'opzione),
+   'ora' ("HH:MM"), 'numero'. Le domande 11–17 compaiono solo se il paziente
+   ha risposto «sì» ad almeno una delle domande 1–10; altrimenti valgono null.
+   ============================================================ */
+const TEST = 'QSD', TEST_NOME = 'Questionario sui Disturbi del Sonno (SDQ)';
+const ISTRUZIONI = `Questo questionario serve ad aiutarla a capire se ha un problema di sonno abbastanza serio da rivolgersi a un medico. Risponda a tutte le domande che compaiono.`;
+const DOMANDA = '';
+const almenoUnSi = a => a.slice(0, 10).some(v => v === 1);
+const SINO = [['No', 0], ['Sì', 1]];
+const ITEMS = [
+  { n: '1', tipo: 'sino', breve: 'Addormentamento oltre 30 min', testo: 'Ha impiegato più di mezz’ora per addormentarsi?' },
+  { n: '2', tipo: 'sino', breve: 'Risvegli frequenti o veglia > 30 min', testo: 'Durante il sonno si sveglia spesso o resta sveglio/a per più di 30 minuti?' },
+  { n: '3', tipo: 'sino', breve: 'Risveglio precoce (> 1 ora)', testo: 'Si è svegliato/a presto, cioè più di un’ora prima di quanto previsto?' },
+  { n: '4', tipo: 'sino', breve: 'Sonno non ristoratore', testo: 'Ha avuto un sonno non ristoratore, come se non avesse dormito affatto?' },
+  { n: '5', tipo: 'sino', breve: 'Difficoltà a restare sveglio di giorno', testo: 'Ha avuto difficoltà a restare sveglio/a durante il giorno?' },
+  { n: '6', tipo: 'sino', breve: 'Attacchi di sonno diurni', testo: 'Ha avuto attacchi di sonno irresistibili durante il giorno?' },
+  { n: '7', tipo: 'sino', breve: 'Bisogno eccessivo di dormire', testo: 'Ha avuto un bisogno eccessivo di dormire (10 ore non bastavano)?' },
+  { n: '8', tipo: 'sino', breve: 'Pause respiratorie nel sonno', testo: 'Si è accorto/a, o qualcuno le ha detto, che smette di respirare per qualche secondo mentre dorme?' },
+  { n: '9', tipo: 'sino', breve: 'Incubi frequenti', testo: 'Ha spesso (più di 3 volte al mese) incubi o sogni che le causano molta ansia?' },
+  { n: '10', tipo: 'sino', breve: 'Sonnambulismo o comportamenti insoliti', testo: 'Ci sono stati episodi di sonnambulismo o di altri comportamenti insoliti durante il sonno?' },
+  { n: '11', tipo: 'scelta', cond: almenoUnSi, breve: 'Durata dei problemi', testo: 'Da quanto tempo ha questi problemi del sonno?',
+    opz: [['Da più di 6 mesi', '> 6 mesi'], ['Da alcuni mesi (1–6 mesi)', '1–6 mesi'], ['Da meno di un mese', '< 1 mese']] },
+  { n: '12', tipo: 'scelta', cond: almenoUnSi, breve: 'Frequenza', testo: 'Con quale frequenza ha sofferto di questi problemi?',
+    opz: [['Più di 3 notti a settimana', '> 3 notti'], ['2–3 notti a settimana', '2–3 notti'], ['Solo qualche giorno', 'pochi gg.']] },
+  { n: '13', tipo: 'sino', cond: almenoUnSi, breve: 'Interferenza con attività, studio, lavoro', testo: 'I suoi problemi del sonno interferiscono con la sua capacità di funzionare, di studiare o di lavorare?' },
+  { n: '14', tipo: 'sino', cond: almenoUnSi, breve: 'Effetto su vita sociale, personale, familiare', testo: 'I suoi problemi del sonno hanno un effetto negativo sulla sua vita sociale, personale o familiare?' },
+  { n: '15', tipo: 'sino', cond: almenoUnSi, breve: 'Peggioramento di umore o comportamento', testo: 'I suoi problemi del sonno peggiorano il suo umore o il suo comportamento?' },
+  { n: '16', tipo: 'sino', cond: almenoUnSi, breve: 'Farmaci per il sonno', testo: 'Ha preso farmaci per i suoi problemi del sonno?' },
+  { n: '17', tipo: 'sino', cond: almenoUnSi, breve: 'Ne ha parlato con un medico (ultimo anno)', testo: 'Nell’ultimo anno ha parlato con un medico di questi problemi?' },
+  { n: '18', tipo: 'sino', breve: 'Russamento forte quasi ogni notte', testo: 'Russa molto forte tutte o quasi tutte le notti?' },
+  { n: '19', tipo: 'ora', breve: 'Ora di addormentamento (giorni lavorativi)', testo: 'Nell’ultimo mese, a che ora va di solito a dormire nei giorni lavorativi?' },
+  { n: '20', tipo: 'ora', breve: 'Ora di alzata', testo: 'A che ora si alza di solito?' },
+  { n: '21', tipo: 'numero', min: 0, max: 24, step: 0.5, unita: 'ore', breve: 'Ore di sonno per notte', testo: 'Quante ore dorme di solito per notte?' },
+  { n: '22', tipo: 'numero', min: 0, max: 21, step: 1, unita: 'volte', breve: 'Sonnellini a settimana', testo: 'Quante volte alla settimana fa un sonnellino?' },
+  { n: '23a', tipo: 'ora', breve: 'Sonno desiderato: dalle', testo: 'Per essere efficiente in un giorno lavorativo, vorrebbe dormire dalle ore…' },
+  { n: '23b', tipo: 'ora', breve: 'Sonno desiderato: alle', testo: '…fino alle ore' },
+];
+/* Titoli delle sezioni (indice del primo item); cond = mostrato solo se vale */
+const GRUPPI = [
+  { da: 0, titolo: 'Nell’ultimo mese (30 giorni) ha sofferto di uno o più dei seguenti problemi del sonno?' },
+  { da: 10, titolo: 'Ha risposto «sì» ad almeno una delle domande precedenti: risponda anche alle domande da 11 a 17', cond: almenoUnSi },
+  { da: 17, titolo: 'Nell’ultimo mese' },
+  { da: 18, titolo: 'Abitudini di sonno attuali' },
+];
+const NUM = i => ITEMS[i].n;
+const isTime = v => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+const visibile = (i, a) => !ITEMS[i].cond || ITEMS[i].cond(a);
+function testoRisposta(i, v) {
+  const t = ITEMS[i];
+  if (v === null || v === undefined) return '—';
+  if (t.tipo === 'sino') return v === 1 ? 'Sì' : 'No';
+  if (t.tipo === 'scelta') return t.opz[v][0];
+  if (t.tipo === 'ora') return `ore ${v}`;
+  return `${String(v).replace('.', ',')} ${t.unita}`;
+}
+function breveRisposta(i, v) {
+  const t = ITEMS[i];
+  if (v === null || v === undefined) return '—';
+  if (t.tipo === 'sino') return v === 1 ? 'sì' : 'no';
+  if (t.tipo === 'scelta') return t.opz[v][1];
+  if (t.tipo === 'ora') return v;
+  return String(v).replace('.', ',');
+}
+/*@clinico*/
+/* Classificazione (Violani et al., 2004) */
+const CLASSI = {
+  I: { label: 'Insonnia secondo i criteri DSM-IV e ICSD-R (I)', cls: 'b4' },
+  SC: { label: 'Disturbi di insonnia senza i criteri di durata e frequenza (SC)', cls: 'b3' },
+  NDA: { label: 'Nessun disturbo di insonnia (ND); altre aree da approfondire', cls: 'b2' },
+  ND: { label: 'Nessun disturbo del sonno riferito (ND)', cls: 'b1' },
+};
+const AREE = [
+  { key: 'insonnia', label: 'Insonnia (item 1–3)', items: [1, 2, 3] },
+  { key: 'nonRistoratore', label: 'Sonno non ristoratore (item 4)', items: [4] },
+  { key: 'sonnolenza', label: 'Eccessiva sonnolenza (item 5–7)', items: [5, 6, 7] },
+  { key: 'apnee', label: 'Apnee nel sonno (item 8)', items: [8] },
+  { key: 'parasonnie', label: 'Parasonnie (item 9–10)', items: [9, 10] },
+  { key: 'russamento', label: 'Russamento (item 18)', items: [18] },
+];
+const RIFERIMENTI = 'Classificazione secondo Violani et al. (2004), Brain Res Bull 63:415–421, in base ai criteri combinati di durata e gravità del DSM-IV e dell’ICSD-R: insonnia (I) se è presente almeno un sintomo di insonnia (item 1–3) da più di 1 mese (item 11), almeno 2 notti a settimana (item 12) e con conseguenze negative sul funzionamento lavorativo/di studio, sociale o diurno (item 13–15); SC se i sintomi di insonnia sono presenti senza soddisfare questi criteri; ND se non sono riferiti disturbi. Le risposte positive su sonnolenza (5–7), apnee (8), parasonnie (9–10) e russamento (18) indicano aree problematiche da approfondire. Prima versione: Violani et al. (1999), «Il Sonno in Italia», pp. 254–256.';
+/*@/clinico*/
+
+/* Formato del file inviato al clinico: lo stesso delle PWA DBAS-16, PSQI e ISI */
+const FILE_TIPO = 'qsd-risposte', FILE_VERSIONE = 1;
+
+/* ============================================================
+   ARCHIVIO LOCALE
+   ============================================================ */
+const K = { patient: 'qsd.paziente.compilazioni', code: 'qsd.paziente.codice', draft: 'qsd.paziente.bozza', clin: 'qsd.clinico.registrazioni', pin: 'qsd.clinico.pin', settings: 'qsd.clinico.impostazioni' };
+function load(key, def) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch { return def; } }
+function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch { toast('Impossibile salvare sul dispositivo'); return false; } }
+
+/* ============================================================
+   UTILITÀ
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmtDate = iso => new Date(iso).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const fmtDT = iso => new Date(iso).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const isoDay = iso => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const safe = s => String(s).trim().replace(/[^\w-]+/g, '_') || 'paziente';
+function toast(m, ms = 2600) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+function openModal(html, mount) { $('#modal-body').innerHTML = html; $('#modal').hidden = false; mount && mount($('#modal-body')); }
+function closeModal() { $('#modal').hidden = true; $('#modal-body').innerHTML = ''; }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.classList.contains('modal-close')) closeModal(); });
+function download(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/*@clinico*/
+/* ---------- Classificazione (usata solo nell'area clinico) ---------- */
+function score(a) {
+  const si = n => a[n - 1] === 1;          // n = numero dell'item (1–18)
+  const aree = {}; AREE.forEach(A => { aree[A.key] = A.items.some(si); });
+  const qualcosa = almenoUnSi(a);
+  const durata = qualcosa ? a[10] : null, freq = qualcosa ? a[11] : null;
+  const durataOk = durata === 0 || durata === 1;   // più di 1 mese
+  const freqOk = freq === 0 || freq === 1;         // almeno 2 notti a settimana
+  const conseguenze = qualcosa && (si(13) || si(14) || si(15));
+  let classe;
+  if (aree.insonnia) classe = durataOk && freqOk && conseguenze ? 'I' : 'SC';
+  else classe = qualcosa || aree.russamento ? 'NDA' : 'ND';
+  const altre = AREE.filter(A => A.key !== 'insonnia' && aree[A.key]).map(A => A.label.replace(/ \(.*\)$/, '').toLowerCase());
+  const categoria = CLASSI[classe].label + (altre.length && classe !== 'NDA' ? ` · da approfondire: ${altre.join(', ')}` : classe === 'NDA' ? `: ${altre.join(', ')}` : '');
+  // abitudini
+  const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const span = (x, y) => { if (!isTime(x) || !isTime(y)) return null; let d = toMin(y) - toMin(x); if (d <= 0) d += 1440; return d / 60; };
+  return {
+    classe: classe === 'NDA' ? 'ND' : classe, categoria, cls: CLASSI[classe].cls, aree, altre,
+    durata, freq, durataOk, freqOk, conseguenze,
+    oreLetto: span(a[18], a[19]), oreDesiderate: span(a[22], a[23]),
+  };
+}
+function validRecord(r) {
+  if (!r || typeof r !== 'object') throw new Error('record mancante');
+  if (!String(r.code ?? '').trim()) throw new Error('codice paziente mancante');
+  if (!r.completedAt || isNaN(new Date(r.completedAt))) throw new Error('data di compilazione non valida');
+  if (!Array.isArray(r.answers) || r.answers.length !== ITEMS.length) throw new Error(`attese ${ITEMS.length} risposte`);
+  const a = r.answers.map(v => (v === undefined || v === '' ? null : v));
+  a.forEach((v, i) => {
+    const t = ITEMS[i];
+    if (!visibile(i, a)) { if (v !== null) throw new Error(`l'item ${t.n} non doveva avere risposta`); return; }
+    const ok = t.tipo === 'ora' ? isTime(v)
+      : t.tipo === 'numero' ? typeof v === 'number' && v >= t.min && v <= t.max
+      : t.tipo === 'sino' ? v === 0 || v === 1
+      : Number.isInteger(v) && v >= 0 && v < t.opz.length;
+    if (!ok) throw new Error(`risposta all'item ${t.n} non valida`);
+  });
+  return { id: String(r.id || uid()), code: normCode(r.code), completedAt: r.completedAt, answers: a };
+}
+
+/*@/clinico*/
+/* ============================================================
+   ROUTER
+   ============================================================ */
+let clinUnlocked = !!(window.StudioPonte && StudioPonte.clinico);
+const routes = {};
+function render() {
+  const r = (location.hash.slice(1) || 'compila').split('/')[0];
+  $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.r === r));
+  (routes[r] || routes.compila)();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', render);
+/* toccare la scheda già attiva la ricarica (es. per iniziare una nuova compilazione) */
+$$('#nav a').forEach(a => a.addEventListener('click', () => { if (location.hash === a.getAttribute('href')) render(); }));
+
+/* ============================================================
+   SEZIONE PAZIENTE – COMPILAZIONE
+   ============================================================ */
+routes.compila = () => {
+  const draft = load(K.draft, null);
+  const code = load(K.code, '');
+  if (!draft) {
+    $('#view').innerHTML = `
+      <h1>Questionario sui disturbi del sonno</h1>
+      <p class="sub">Il questionario richiede circa 3 minuti. Al termine potrà inviare le risposte al suo clinico.</p>
+      <div class="card">
+        <label class="f">Codice paziente (fornito dal clinico)<input id="code" autocomplete="off" autocapitalize="characters" value="${esc(code)}" placeholder="es. P001"></label>
+        <button class="block" id="start" style="margin-top:14px">Inizia</button>
+      </div>`;
+    $('#start').onclick = () => {
+      const c = normCode($('#code').value);
+      if (!c) { toast('Inserisca il codice ricevuto dal clinico'); $('#code').focus(); return; }
+      save(K.code, c); save(K.draft, { code: c, answers: Array(ITEMS.length).fill(null) }); render();
+    };
+    $('#code').onkeydown = e => { if (e.key === 'Enter') $('#start').click(); };
+    return;
+  }
+  const vis = i => visibile(i, draft.answers);
+  const totVis = () => ITEMS.filter((_, i) => vis(i)).length;
+  const answered = () => draft.answers.filter((v, i) => v !== null && vis(i)).length;
+  const campo = (t, i) => {
+    const v = draft.answers[i];
+    if (t.tipo === 'ora') return `<label class="f" style="max-width:220px">Ore e minuti<input type="time" class="tm" data-i="${i}" value="${v || ''}" style="font-size:1.15rem"></label>`;
+    if (t.tipo === 'numero') return `<label class="f" style="max-width:220px">${esc(t.unita[0].toUpperCase() + t.unita.slice(1))}<input type="number" class="nm" data-i="${i}" inputmode="decimal" min="${t.min}" max="${t.max}" step="${t.step}" value="${v ?? ''}" style="font-size:1.15rem"></label>`;
+    const opz = t.tipo === 'sino' ? SINO : t.opz.map((o, k) => [o[0], k]);
+    return `<div class="opts${t.tipo === 'sino' ? ' sino' : ''}">${opz.map(([lab, val]) => `<label class="opt ${v === val ? 'sel' : ''}"><input type="radio" name="q${i}" value="${val}" ${v === val ? 'checked' : ''}><span>${esc(lab)}</span></label>`).join('')}</div>`;
+  };
+  $('#view').innerHTML = `
+    <div class="row"><h1>Questionario</h1><div class="spacer"></div><span class="muted">Codice: <strong>${esc(draft.code)}</strong></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="instr"><p style="margin:.2rem 0">${esc(ISTRUZIONI)}</p></div>
+    ${ITEMS.map((t, i) => `${(g => g ? `<h2 class="grp" data-g="${GRUPPI.indexOf(g)}">${esc(g.titolo)}</h2>` : '')(GRUPPI.find(g => g.da === i))}<div class="item" id="it${i}"><div class="q"><span class="n">${NUM(i)}.</span><span>${esc(t.testo)}</span></div>${campo(t, i)}</div>`).join('')}
+    <div class="row" style="margin-top:16px"><button class="secondary" id="cancel">Annulla</button><div class="spacer"></div><button id="finish">Concludi</button></div>`;
+  const upd = () => {
+    ITEMS.forEach((t, i) => {
+      const show = vis(i);
+      $(`#it${i}`).hidden = !show;
+      if (!show && draft.answers[i] !== null) { draft.answers[i] = null; $$(`#it${i} input`).forEach(x => { x.checked = false; if (x.type !== 'radio') x.value = ''; }); $$(`#it${i} .opt`).forEach(o => o.classList.remove('sel')); }
+    });
+    GRUPPI.forEach((g, k) => { const h = $(`.grp[data-g="${k}"]`); if (h) h.hidden = !!g.cond && !g.cond(draft.answers); });
+    $('#bar').style.width = `${answered() / totVis() * 100}%`;
+    save(K.draft, draft);
+  };
+  upd();
+  $$('.opt input').forEach(inp => inp.onchange = () => {
+    const i = +inp.name.slice(1);
+    draft.answers[i] = +inp.value;
+    $$(`#it${i} .opt`).forEach(o => o.classList.toggle('sel', o.contains(inp)));
+    $(`#it${i}`).classList.remove('missing'); upd();
+  });
+  $$('.tm').forEach(inp => inp.onchange = inp.oninput = () => {
+    const i = +inp.dataset.i, v = inp.value;
+    draft.answers[i] = isTime(v) ? v : null;
+    if (draft.answers[i] !== null) $(`#it${i}`).classList.remove('missing');
+    upd();
+  });
+  $$('.nm').forEach(inp => inp.onchange = inp.oninput = () => {
+    const i = +inp.dataset.i, t = ITEMS[i], v = parseFloat(String(inp.value).replace(',', '.'));
+    draft.answers[i] = Number.isFinite(v) && v >= t.min && v <= t.max ? v : null;
+    if (draft.answers[i] !== null) $(`#it${i}`).classList.remove('missing');
+    upd();
+  });
+  $('#cancel').onclick = () => { if (confirm('Annullare la compilazione? Le risposte date finora andranno perse.')) { localStorage.removeItem(K.draft); render(); } };
+  $('#finish').onclick = () => {
+    const miss = draft.answers.map((v, i) => v === null && vis(i) ? i : -1).filter(i => i >= 0);
+    if (miss.length) {
+      miss.forEach(i => $(`#it${i}`).classList.add('missing'));
+      $(`#it${miss[0]}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast(`Manca la risposta ${miss.length === 1 ? 'a una domanda' : `a ${miss.length} domande`}`); return;
+    }
+    const rec = { id: uid(), code: draft.code, completedAt: new Date().toISOString(), answers: draft.answers.slice() };
+    const list = load(K.patient, []); list.push(rec);
+    if (!save(K.patient, list)) return;
+    localStorage.removeItem(K.draft);
+    showDone(rec);
+  };
+};
+
+function showDone(rec) {
+  $('#toast').hidden = true;
+  $('#view').innerHTML = `
+    <div class="card done"><div class="tick">✓</div><h1>Grazie, compilazione completata</h1>
+      <p class="muted">Compilato il ${fmtDT(rec.completedAt)} · codice ${esc(rec.code)}</p>
+      <p>Ora invii il file con le risposte al suo clinico, nel modo concordato (email, messaggio…).</p>
+      <div class="stack"><button id="send">Invia al clinico</button><button class="secondary" id="dl">Scarica il file</button><a class="btn secondary" href="#storico">Le mie compilazioni</a></div></div>`;
+  $('#send').onclick = () => sendRecord(rec);
+  $('#dl').onclick = () => downloadRecord(rec);
+}
+
+/* ---------- File per il clinico ---------- */
+const fileName = rec => `qsd_${safe(rec.code)}_${isoDay(rec.completedAt)}.json`;
+const fileBlob = rec => new Blob([JSON.stringify({ tipo: FILE_TIPO, versione: FILE_VERSIONE, record: rec }, null, 2)], { type: 'application/json' });
+function downloadRecord(rec) { download(fileName(rec), fileBlob(rec)); markSent(rec.id); }
+async function sendRecord(rec) {
+  const file = new File([fileBlob(rec)], fileName(rec), { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Questionario QSD', text: `Questionario QSD – codice ${rec.code}` }); markSent(rec.id); }
+    catch (e) { if (e.name !== 'AbortError') downloadRecord(rec); }
+  } else downloadRecord(rec);
+}
+function markSent(id) { const l = load(K.patient, []); const r = l.find(x => x.id === id); if (r) { r.sentAt = new Date().toISOString(); save(K.patient, l); } }
+
+/* ============================================================
+   SEZIONE PAZIENTE – STORICO (senza punteggi)
+   ============================================================ */
+routes.storico = () => {
+  const list = load(K.patient, []).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+  $('#view').innerHTML = `
+    <h1>Le mie compilazioni</h1>
+    <p class="sub">Da qui può inviare di nuovo il file al clinico. I punteggi sono calcolati solo dal clinico.</p>
+    ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Data</th><th>Codice</th><th>Stato</th><th></th></tr></thead><tbody>
+      ${list.map(r => `<tr data-id="${r.id}"><td>${fmtDT(r.completedAt)}</td><td>${esc(r.code)}</td><td>${r.sentAt ? `<span class="badge b1">inviato</span>` : `<span class="badge b3">da inviare</span>`}</td>
+      <td class="num" style="white-space:nowrap"><button class="small send">Invia</button> <button class="small secondary del" aria-label="Elimina">✕</button></td></tr>`).join('')}
+      </tbody></table></div>` : `<div class="card empty">Nessuna compilazione salvata su questo dispositivo.<br><br><a class="btn" href="#compila">Compila il questionario</a></div>`}`;
+  $$('tr[data-id]').forEach(tr => {
+    const rec = list.find(r => r.id === tr.dataset.id);
+    $('.send', tr).onclick = () => sendRecord(rec).then(() => setTimeout(render, 300));
+    $('.del', tr).onclick = () => {
+      if (!confirm(`Eliminare dal dispositivo la compilazione del ${fmtDT(rec.completedAt)}?${rec.sentAt ? '' : '\nNon risulta ancora inviata al clinico.'}`)) return;
+      save(K.patient, load(K.patient, []).filter(r => r.id !== rec.id)); render();
+    };
+  });
+};
+
+const normCode = c => String(c ?? '').trim().toUpperCase();
+/*@clinico*/
+/* ============================================================
+   AREA CLINICO – accesso con PIN
+   ============================================================ */
+async function hash(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('qsd-pin:' + s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+routes.clinico = () => {
+  if (clinUnlocked) return clinHome();
+  const pinSet = !!load(K.pin, null);
+  $('#view').innerHTML = `
+    <h1>Area clinico</h1>
+    <p class="sub">${pinSet ? 'Inserisca il PIN per accedere ai punteggi.' : 'Primo accesso: scelga un PIN (almeno 4 cifre) per proteggere quest\'area.'}</p>
+    <div class="card" style="max-width:360px">
+      <label class="f">PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>
+      ${pinSet ? '' : `<label class="f" style="margin-top:10px">Ripeta il PIN<input id="pin2" type="password" inputmode="numeric" autocomplete="off"></label>`}
+      <button class="block" id="go" style="margin-top:14px">${pinSet ? 'Entra' : 'Imposta PIN ed entra'}</button>
+    </div>
+    <p class="muted" style="font-size:.85rem">Quest'area serve al clinico per importare i file ricevuti dai pazienti e calcolare i punteggi. Se è un paziente, usi le sezioni «Compila» e «Le mie compilazioni».</p>`;
+  const go = async () => {
+    const p = $('#pin').value.trim();
+    if (pinSet) {
+      if (await hash(p) === load(K.pin, null)) { clinUnlocked = true; render(); } else { toast('PIN non corretto'); $('#pin').value = ''; }
+    } else {
+      if (!/^\d{4,}$/.test(p)) { toast('Il PIN deve avere almeno 4 cifre'); return; }
+      if (p !== $('#pin2').value.trim()) { toast('I due PIN non coincidono'); return; }
+      save(K.pin, await hash(p)); clinUnlocked = true; render();
+    }
+  };
+  $('#go').onclick = go;
+  $$('#view input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
+};
+
+/* ============================================================
+   AREA CLINICO – registrazioni, scoring, report, CSV
+   ============================================================ */
+const clinList = () => load(K.clin, []).map(r => ({ ...r, code: normCode(r.code) })).sort((a, b) => a.code.localeCompare(b.code, 'it', { numeric: true }) || a.completedAt.localeCompare(b.completedAt));
+function clinHome() {
+  const list = clinList();
+  const codes = [...new Set(list.map(r => r.code))];
+  const local = load(K.patient, []).filter(r => !list.some(x => x.id === r.id));
+  $('#view').innerHTML = `
+    <div class="row"><h1>Area clinico</h1><div class="spacer"></div><button class="small secondary" id="lock">Esci</button></div>
+    <p class="sub">${list.length} compilazioni · ${codes.length} pazienti</p>
+    <div class="card">
+      <div class="row">
+        <label class="btn">Importa file dei pazienti<input type="file" id="imp" accept=".json,application/json" multiple hidden></label>
+        <div class="spacer"></div>
+        <button class="secondary" id="csvOut" ${list.length ? '' : 'disabled'}>Esporta CSV</button>
+        <label class="btn secondary">Importa CSV<input type="file" id="csvIn" accept=".csv,text/csv" hidden></label>
+      </div>
+    </div>
+    ${local.length ? `<div class="card" style="border-color:var(--warn);background:var(--warn-soft)"><div class="row"><div style="flex:1;min-width:200px"><strong>${local.length} ${local.length === 1 ? 'compilazione fatta' : 'compilazioni fatte'} su questo dispositivo non ancora ${local.length === 1 ? 'importata' : 'importate'}</strong><br><span class="muted" style="font-size:.88rem">Per esempio se il paziente ha compilato qui, in studio.</span></div><button id="impLocal">Importa</button></div></div>` : ''}
+    ${list.length ? `
+    <div class="row" style="margin-bottom:10px"><select id="filt" style="max-width:260px"><option value="">Tutti i pazienti</option>${codes.map(c => `<option>${esc(c)}</option>`).join('')}</select><div class="spacer"></div><button id="repP">Report PDF paziente</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Codice</th><th>Data e classificazione</th><th class="num">Classe</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="muted" style="font-size:.82rem">${esc(RIFERIMENTI)}</p>` : `<div class="card empty">Nessuna compilazione importata.<br>Importi i file .json ricevuti dai pazienti.</div>`}
+    <div class="card" style="margin-top:20px"><h3 style="margin-top:0">Impostazioni</h3>
+      <div class="row" style="align-items:flex-end">
+        <label class="f" style="flex:1;min-width:200px">Struttura / clinico (intestazione dei report)<input id="hdr" value="${esc(load(K.settings, {}).intestazione || '')}"></label>
+        <button class="secondary" id="hdrSave">Salva</button>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="secondary small" id="chPin">Cambia PIN</button><button class="danger small" id="wipe" ${list.length ? '' : 'disabled'}>Cancella tutte le registrazioni</button></div>
+    </div>`;
+  $('#lock').onclick = () => { clinUnlocked = false; location.hash = 'compila'; };
+  $('#imp').onchange = async e => { const fl = [...e.target.files]; e.target.value = ''; await importJson(fl); };
+  if (local.length) $('#impLocal').onclick = () => {
+    const l = load(K.clin, []); let n = 0;
+    for (const raw of local) { try { const r = validRecord(raw); if (!l.some(x => x.id === r.id)) { r.importedAt = new Date().toISOString(); r.fileName = 'questo dispositivo'; l.push(r); n++; } } catch { } }
+    save(K.clin, l); render(); toast(`Importate ${n} compilazioni`);
+  };
+  $('#csvIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await importCsv(f); };
+  if (list.length) {
+    $('#csvOut').onclick = exportCsv;
+    const draw = () => {
+      const c = $('#filt').value;
+      $('#rows').innerHTML = list.filter(r => !c || r.code === c).map(r => { const s = score(r.answers); return `<tr class="click" data-id="${r.id}"><td><strong>${esc(r.code)}</strong></td><td>${fmtDT(r.completedAt)}<br><span class="badge ${s.cls}" style="white-space:normal">${esc(s.categoria)}</span></td><td class="num"><strong style="font-size:1.1rem">${s.classe}</strong></td></tr>`; }).join('');
+      $$('#rows tr').forEach(tr => tr.onclick = () => detail(tr.dataset.id));
+    };
+    $('#filt').onchange = draw; draw();
+    $('#repP').onclick = () => {
+      const c = $('#filt').value || (codes.length === 1 ? codes[0] : '');
+      if (!c) { toast('Scelga prima il paziente dal menu'); $('#filt').focus(); return; }
+      printPatient(c);
+    };
+  }
+  $('#hdrSave').onclick = () => { save(K.settings, { ...load(K.settings, {}), intestazione: $('#hdr').value }); toast('Salvato'); };
+  $('#chPin').onclick = () => { if (confirm('Impostare un nuovo PIN? Le registrazioni restano invariate.')) { localStorage.removeItem(K.pin); clinUnlocked = false; render(); } };
+  $('#wipe').onclick = () => { if (prompt('Per cancellare tutte le registrazioni dell\'area clinico scriva CANCELLA') === 'CANCELLA') { save(K.clin, []); render(); } };
+}
+
+async function importJson(files) {
+  const list = load(K.clin, []); let added = 0, dup = 0; const errs = [];
+  for (const f of files) {
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.tipo !== FILE_TIPO) throw new Error(d.tipo ? `è un file «${d.tipo}», non del QSD` : 'formato non riconosciuto');
+      if (d.versione !== FILE_VERSIONE) throw new Error(`versione ${d.versione} non supportata`);
+      const recs = Array.isArray(d.records) ? d.records : [d.record];
+      for (const raw of recs) {
+        const r = validRecord(raw);
+        if (list.some(x => x.id === r.id)) { dup++; continue; }
+        r.importedAt = new Date().toISOString(); r.fileName = f.name;
+        list.push(r); added++;
+      }
+    } catch (e) { errs.push(`${f.name}: ${e.message}`); }
+  }
+  save(K.clin, list); render();
+  if (errs.length) alert(`Importate ${added} compilazioni${dup ? `, ${dup} già presenti` : ''}.\n\nFile non importati:\n${errs.join('\n')}`);
+  else toast(`Importate ${added} compilazioni${dup ? `, ${dup} già presenti` : ''}`);
+}
+
+function detail(id) {
+  const all = clinList();
+  const r = all.find(x => x.id === id); if (!r) return;
+  const s = score(r.answers), a = r.answers;
+  const nSame = all.filter(x => x.code === r.code).length;
+  const sn = b => b ? '<strong>sì</strong>' : 'no';
+  const ore = h => h === null ? '—' : `${String(Math.round(h * 10) / 10).replace('.', ',')} ore`;
+  openModal(`
+    <h2 style="margin-top:0">QSD · ${esc(r.code)}</h2>
+    <dl class="kv"><dt>Compilato il</dt><dd>${fmtDT(r.completedAt)}</dd><dt>Classificazione</dt><dd><span class="badge ${s.cls}" style="white-space:normal">${esc(s.categoria)}</span></dd></dl>
+    <h3>Criteri per l'insonnia</h3>
+    <div class="table-wrap"><table><tbody>
+      <tr><td>Sintomi di insonnia (item 1–3)</td><td class="num">${sn(s.aree.insonnia)}</td></tr>
+      <tr><td>Durata superiore a 1 mese (item 11)</td><td class="num">${s.durata === null ? '—' : `${sn(s.durataOk)}<br><span class="muted" style="font-size:.82rem">${esc(ITEMS[10].opz[s.durata][0])}</span>`}</td></tr>
+      <tr><td>Almeno 2 notti a settimana (item 12)</td><td class="num">${s.freq === null ? '—' : `${sn(s.freqOk)}<br><span class="muted" style="font-size:.82rem">${esc(ITEMS[11].opz[s.freq][0])}</span>`}</td></tr>
+      <tr><td>Conseguenze negative (item 13–15)</td><td class="num">${sn(s.conseguenze)}</td></tr>
+    </tbody></table></div>
+    <h3>Aree problematiche</h3>
+    <div class="table-wrap"><table><tbody>${AREE.map(A => `<tr${s.aree[A.key] ? ' style="background:var(--warn-soft)"' : ''}><td>${esc(A.label)}</td><td class="num">${sn(s.aree[A.key])}</td></tr>`).join('')}
+      <tr><td>Farmaci per il sonno (item 16)</td><td class="num">${a[15] === null ? '—' : sn(a[15] === 1)}</td></tr>
+      <tr><td>Ne ha parlato con un medico nell'ultimo anno (item 17)</td><td class="num">${a[16] === null ? '—' : sn(a[16] === 1)}</td></tr></tbody></table></div>
+    <h3>Abitudini di sonno</h3>
+    <dl class="kv"><dt>Va a dormire (giorni lavorativi)</dt><dd>${esc(a[18])}</dd><dt>Si alza</dt><dd>${esc(a[19])}</dd><dt>Tempo a letto (calcolato)</dt><dd>${ore(s.oreLetto)}</dd><dt>Ore di sonno per notte</dt><dd>${esc(breveRisposta(20, a[20]))}</dd><dt>Sonnellini a settimana</dt><dd>${esc(breveRisposta(21, a[21]))}</dd><dt>Sonno desiderato</dt><dd>${esc(a[22])}–${esc(a[23])} (${ore(s.oreDesiderate)})</dd></dl>
+    <h3>Risposte</h3>
+    <div class="table-wrap"><table><tbody>${ITEMS.slice(0, 18).map((t, i) => `<tr><td>${NUM(i)}. ${esc(t.testo)}</td><td class="num" style="white-space:nowrap">${a[i] === 1 && t.tipo === 'sino' ? '<strong>Sì</strong>' : esc(testoRisposta(i, a[i]))}</td></tr>`).join('')}</tbody></table></div>
+    <div class="row" style="margin-top:14px"><button class="danger small" id="del">Elimina</button><div class="spacer"></div><button class="secondary" id="dlj">Scarica file</button></div>
+    <div class="stack" style="max-width:none;margin-top:12px">
+      ${nSame > 1 ? `<button id="prAll">Report PDF di tutte le compilazioni di ${esc(r.code)} (${nSame})</button>` : ''}
+      <button class="${nSame > 1 ? 'secondary' : ''}" id="pr">Report PDF di questa compilazione</button>
+    </div>`, root => {
+    $('#pr', root).onclick = () => { closeModal(); printReport([r], r.code); };
+    if (nSame > 1) $('#prAll', root).onclick = () => { closeModal(); printPatient(r.code); };
+    $('#dlj', root).onclick = () => download(fileName(r), fileBlob({ id: r.id, code: r.code, completedAt: r.completedAt, answers: r.answers }));
+    $('#del', root).onclick = () => { if (confirm('Eliminare questa compilazione?')) { save(K.clin, load(K.clin, []).filter(x => x.id !== id)); closeModal(); render(); } };
+  });
+}
+
+/* ---------- Report PDF (file generato con jsPDF) ---------- */
+function printPatient(code) { printReport(clinList().filter(r => r.code === code), code); }
+
+function REPORT_CFG() {
+  const sn = b => (b ? 'sì' : 'no');
+  const ore = h => (h === null ? '—' : String(Math.round(h * 10) / 10).replace('.', ','));
+  return {
+    test: TEST, nome: TEST_NOME, fileTag: TEST,
+    score: score,
+    main: null, // nessun punteggio numerico: solo classificazione
+    interpLabel: 'Classificazione',
+    interp: s => s.categoria,
+    groups: [
+      { title: 'Criteri per l’insonnia', rows: [
+        { label: 'Sintomi di insonnia (item 1–3)', value: s => sn(s.aree.insonnia) },
+        { label: 'Durata (item 11)', value: s => (s.durata === null ? '—' : ITEMS[10].opz[s.durata][1]) },
+        { label: 'Frequenza per settimana (item 12)', value: s => (s.freq === null ? '—' : ITEMS[11].opz[s.freq][1]) },
+        { label: 'Conseguenze negative (item 13–15)', value: s => sn(s.conseguenze) },
+        { label: 'Classe', value: s => s.classe },
+      ] },
+      { title: 'Aree problematiche', rows: AREE.map(A => ({ label: A.label, value: s => sn(s.aree[A.key]) })) },
+      { title: 'Abitudini di sonno', rows: [
+        { label: 'Va a dormire (giorni lavorativi)', value: (s, r) => r.answers[18] },
+        { label: 'Si alza', value: (s, r) => r.answers[19] },
+        { label: 'Tempo a letto calcolato (ore)', value: s => ore(s.oreLetto) },
+        { label: 'Ore di sonno per notte', value: (s, r) => breveRisposta(20, r.answers[20]) },
+        { label: 'Sonnellini a settimana', value: (s, r) => breveRisposta(21, r.answers[21]) },
+        { label: 'Sonno desiderato: dalle', value: (s, r) => r.answers[22] },
+        { label: 'Sonno desiderato: alle', value: (s, r) => r.answers[23] },
+      ] },
+    ],
+    items: () => ({ title: 'Risposte ai singoli item (1–18)', rows: ITEMS.slice(0, 18).map((t, i) => ({ label: `${NUM(i)}. ${t.breve}`, value: r => breveRisposta(i, r.answers[i]) })) }),
+    legend: 'Le domande 11–17 sono poste solo se il paziente ha risposto «sì» ad almeno una delle domande 1–10 («—» = non poste).',
+    refs: RIFERIMENTI,
+  };
+}
+function printReport(list, code) { Storico.open(REPORT_CFG(), list, code); }
+
+/* ---------- CSV (separatore ; per Excel in italiano) ---------- */
+const CSV_HEAD = ['id', 'codice', 'data_compilazione', ...ITEMS.map(t => `item${t.n}`), 'classe', 'classificazione', ...AREE.map(A => `area_${A.key}`), 'durata_oltre_1_mese', 'almeno_2_notti_sett', 'conseguenze'];
+function exportCsv() {
+  const q = v => /[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  const rows = clinList().map(r => { const s = score(r.answers); const b = x => (x ? 1 : 0); return [r.id, r.code, r.completedAt, ...r.answers.map(v => (v === null ? '' : v)), s.classe, s.categoria, ...AREE.map(A => b(s.aree[A.key])), s.durata === null ? '' : b(s.durataOk), s.freq === null ? '' : b(s.freqOk), b(s.conseguenze)].map(q).join(';'); });
+  download(`qsd_registrazioni_${isoDay(new Date().toISOString())}.csv`, new Blob(['﻿' + [CSV_HEAD.join(';'), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+}
+function parseCsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  text = text.replace(/^﻿/, '');
+  const sep = text.split('\n')[0].includes(';') ? ';' : ',';
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell.replace(/\r$/, '')); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+async function importCsv(f) {
+  const rows = parseCsv(await f.text());
+  const head = rows.shift() || [];
+  const col = n => head.indexOf(n);
+  if (col('codice') < 0 || col('data_compilazione') < 0 || col('item1') < 0 || col('item23b') < 0) { alert('CSV non riconosciuto: usare un file esportato da questa app.'); return; }
+  const list = load(K.clin, []); let added = 0, dup = 0, bad = 0;
+  for (const r of rows) {
+    try {
+      const rec = validRecord({ id: col('id') >= 0 ? r[col('id')] : '', code: r[col('codice')], completedAt: r[col('data_compilazione')], answers: ITEMS.map(t => { const raw = String(r[col(`item${t.n}`)] ?? '').trim(); if (raw === '') return null; return t.tipo === 'ora' ? raw.padStart(5, '0') : Number(raw.replace(',', '.')); }) });
+      if (list.some(x => x.id === rec.id)) { dup++; continue; }
+      rec.importedAt = new Date().toISOString(); rec.fileName = f.name; list.push(rec); added++;
+    } catch { bad++; }
+  }
+  save(K.clin, list); render();
+  toast(`Importate ${added} compilazioni${dup ? `, ${dup} già presenti` : ''}${bad ? `, ${bad} righe non valide` : ''}`, 4000);
+}
+
+/*@/clinico*/
+/* ---------- Avvio ---------- */
+render();
+if (false && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<div class="copyright-mc" style="text-align:center;font-size:12px;line-height:1.4;color:#888;padding:18px 12px calc(18px + env(safe-area-inset-bottom));">&copy; 2026 Maurizio Ciampa</div>
+</body>
+</html>

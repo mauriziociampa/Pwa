@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ISI">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>ISI</title>
+<style>
+:root{--bg:#f4f7f9;--card:#fff;--ink:#14212b;--mute:#586873;--line:#d9e2e8;--acc:#0f6e78;--acc-ink:#fff;--soft:#e3f1f3;--danger:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1418;--card:#151e24;--ink:#e8eef2;--mute:#92a3af;--line:#26343d;--acc:#41b7c4;--acc-ink:#04252a;--soft:#12313a;--danger:#ff8a80}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+h1{font-size:1.5rem;margin:.2em 0 .1em;letter-spacing:-.01em}
+p{margin:.5em 0}
+.mute{color:var(--mute)}.small{font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;padding:14px 16px;border-radius:14px;margin:10px 0;text-align:center;cursor:pointer}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.danger{color:var(--danger)}
+.btn.opt{text-align:left;font-weight:500;margin:8px 0}
+.btn.opt.on{background:var(--soft);border-color:var(--acc);font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-weight:600;padding:10px 0;cursor:pointer}
+.row{display:flex;gap:10px}.row>*{flex:1}
+input[type=text],input[type=password],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 18px}
+.bar>i{display:block;height:100%;background:var(--acc)}
+.q{font-size:1.2rem;line-height:1.45;margin:6px 0 16px}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--acc)}
+.badge.done{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.rec{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.rec b{display:block}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.big{font-size:2.2rem;font-weight:700;line-height:1.1}
+.top{display:flex;justify-content:space-between;align-items:center}
+.warn{border-left:4px solid var(--acc);padding-left:12px}
+.print-only{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .noprint{display:none!important}.print-only{display:block}
+  .card{border:1px solid #bbb;break-inside:avoid}
+  #app{max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input type="file" id="file" accept=".json,.csv,application/json,text/csv" multiple hidden>
+
+<script>
+'use strict';
+const PERIODO = 'nelle ultime 2 settimane';
+const STEM_SEV = 'Valuti la gravità attuale (' + PERIODO + ') dei suoi problemi d\'insonnia:';
+const SEV = ['No', 'Lieve', 'Media', 'Grave', 'Molto grave'];
+const INTENS = ['Per nulla', "Un po'", 'Abbastanza', 'Molto', 'Moltissimo'];
+const ITEMS = [
+  { n: '1a', stem: STEM_SEV, text: 'Difficoltà ad addormentarsi', short: 'Difficoltà ad addormentarsi', opts: SEV },
+  { n: '1b', stem: STEM_SEV, text: 'Difficoltà a restare addormentato', short: 'Difficoltà a restare addormentato', opts: SEV },
+  { n: '1c', stem: STEM_SEV, text: 'Risveglio troppo precoce', short: 'Risveglio troppo precoce', opts: SEV },
+  { n: '2', text: 'Quanto si sente soddisfatto/insoddisfatto del suo sonno attuale?', short: 'Soddisfazione per il sonno attuale',
+    opts: ['Molto soddisfatto', 'Soddisfatto', 'Neutro né soddisfatto né insoddisfatto', 'Non molto soddisfatto', 'Molto insoddisfatto'] },
+  { n: '3', text: 'In quale misura ritiene che il problema di insonnia interferisca con la sua efficienza diurna (esempio, affaticamento diurno, capacità di svolgere lavori/faccende di casa, concentrazione, memoria, umore, ecc.)?',
+    short: 'Interferenza con l\'efficienza diurna', opts: INTENS },
+  { n: '4', text: 'Quanto pensa che il suo problema di insonnia sia evidente agli altri in termini di peggioramento della qualità della sua vita?',
+    short: 'Quanto è evidente agli altri', opts: INTENS },
+  { n: '5', text: 'Quanto si sente preoccupato/stressato a causa del suo attuale problema d\'insonnia?',
+    short: 'Preoccupazione/stress per il problema', opts: INTENS }
+];
+/* Forma ridotta: 5 voci su 7 (1a, 1b, 1c, 4, 5), indici 0-based */
+const FORMA_RIDOTTA = [0, 1, 2, 5, 6];
+const seqOf = (forma) => forma === 'ridotta' ? FORMA_RIDOTTA : ITEMS.map((_, i) => i);
+const OLD2NEW = (a) => [a[0], a[1], a[2], a[3], a[6], a[4], a[5]];
+const labOf = (t, v) => { const o = t.opts[v] || ''; return /^\d$/.test(o) ? '' : o.replace(/^\d · /, ''); };
+const N = ITEMS.length;
+const LS = 'isi.v1';
+const PATIENT_ONLY = true;
+
+let db = load();
+let view = 'home';
+let pf = null;
+let lastId = null;
+let unlocked = false;
+let selId = null;
+let idleTimer = null;
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS));
+    if (d && Array.isArray(d.records)) {
+      if (d.ver !== 2) {   // dati salvati con l'ordine degli item delle prime versioni
+        d.records.forEach((r) => { if (Array.isArray(r.answers) && r.answers.length === 7) r.answers = OLD2NEW(r.answers); });
+        d.ver = 2;
+        try { localStorage.setItem(LS, JSON.stringify(d)); } catch (e) {}
+      }
+      return d;
+    }
+  } catch (e) {}
+  return { ver: 2, pin: null, records: [] };
+}
+function persist() {
+  try { localStorage.setItem(LS, JSON.stringify(db)); }
+  catch (e) { alert('Impossibile salvare i dati su questo dispositivo (spazio o permessi).'); }
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmt = (iso) => { const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' }); };
+const slug = (s) => String(s || 'senza-codice').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'senza-codice';
+
+function download(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function go(v) { view = v; render(); window.scrollTo(0, 0); }
+
+function touchIdle() {
+  clearTimeout(idleTimer);
+  if (!unlocked) return;
+  idleTimer = setTimeout(() => { if (unlocked) lockNow(); }, 10 * 60 * 1000);
+}
+document.addEventListener('pointerdown', touchIdle);
+
+function render() {
+  const app = $('app');
+  const fn = { home: vHome, intro: vIntro, q: vQuestion, done: vDone,  }[view] || vHome;
+  app.innerHTML = fn();
+  if (view === 'intro' && $('code')) $('code').value = pf.code;
+}
+
+function vHome() {
+  return `
+  <h1>ISI</h1>
+  <p class="mute">Indice di gravità dell'insonnia (Insomnia Severity Index).</p>
+  <div class="card">
+    <p>Il questionario richiede circa 2 minuti. Al termine le sue risposte verranno consegnate al clinico, che le valuterà.</p>
+    <button class="btn primary" onclick="startForm()">Compila il questionario</button>
+  </div>
+  `;
+}
+
+function startForm() {
+  const q = new URLSearchParams(location.search).get('forma');
+  pf = { code: '', idx: 0, forma: q === 'ridotta' ? 'ridotta' : 'completa', answers: Array(N).fill(null) }; go('intro');
+}
+
+function vIntro() {
+  return `
+  <h1>Prima di iniziare</h1>
+  <div class="card">
+    <p>Le domande che seguono riguardano il suo sonno <b>${PERIODO}</b>. Per ciascuna domanda scelga la risposta che meglio descrive la sua situazione.</p>
+    <p>Per favore risponda a tutte le domande.</p>
+    <label for="code">Codice o iniziali (come indicato dal clinico)</label>
+    <input type="text" id="code" autocomplete="off" autocapitalize="characters" oninput="pf.code=this.value">
+    <label for="forma">Versione del questionario (come indicato dal clinico)</label>
+    <select id="forma" onchange="pf.forma=this.value" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+      <option value="completa" ${pf.forma === 'ridotta' ? '' : 'selected'}>Completa (7 domande)</option>
+      <option value="ridotta" ${pf.forma === 'ridotta' ? 'selected' : ''}>Ridotta (5 domande)</option></select>
+  </div>
+  <button class="btn primary" onclick="go('q')">Inizia</button>
+  <button class="link" onclick="pf=null;go('home')">Annulla</button>`;
+}
+
+function vQuestion() {
+  const sq = seqOf(pf.forma), p = pf.idx, i = sq[p], it = ITEMS[i], v = pf.answers[i], last = p === sq.length - 1;
+  const opts = it.opts.map((t, k) => `<button class="btn opt ${v === k ? 'on' : ''}" onclick="answer(${k})">${esc(t)}</button>`).join('');
+  return `
+  <div class="top"><span class="mute small">Domanda ${it.n} · ${p + 1} di ${sq.length}</span>
+  <button class="link small" onclick="if(confirm('Interrompere la compilazione? Le risposte date andranno perse.')){pf=null;go('home')}">Esci</button></div>
+  <div class="bar"><i style="width:${(p / sq.length) * 100}%"></i></div>
+  ${it.stem ? `<p class="mute small" style="margin-bottom:0">${esc(it.stem)}</p>` : ''}
+  <p class="q">${esc(it.text)}</p>
+  ${opts}
+  <div class="row" style="margin-top:18px">
+    <button class="btn" onclick="prev()" ${p === 0 ? 'disabled' : ''}>Indietro</button>
+    <button class="btn primary" onclick="next()" ${v === null ? 'disabled' : ''}>${last ? 'Concludi' : 'Avanti'}</button>
+  </div>`;
+}
+
+function answer(k) { pf.answers[seqOf(pf.forma)[pf.idx]] = k; render(); }
+function prev() { if (pf.idx > 0) { pf.idx--; render(); window.scrollTo(0, 0); } }
+function next() {
+  const sq = seqOf(pf.forma);
+  if (pf.answers[sq[pf.idx]] === null) return;
+  if (pf.idx < sq.length - 1) { pf.idx++; render(); window.scrollTo(0, 0); return; }
+  if (sq.some((k) => pf.answers[k] === null)) { alert('Manca almeno una risposta.'); return; }
+  const rec = { id: uid(), code: pf.code.trim(), completedAt: new Date().toISOString(), answers: pf.answers.slice(), source: 'locale', note: '', reviewed: false };
+  if (pf.forma === 'ridotta') rec.forma = 'ridotta';
+  db.records.push(rec); persist();
+  lastId = rec.id; pf = null; go('done');
+}
+
+function vDone() {
+  const exists = db.records.some((r) => r.id === lastId);
+  return `
+  <h1>Grazie</h1>
+  <div class="card warn">
+    <p>Le sue risposte sono state registrate. Non vengono mostrati punteggi: la valutazione spetta al clinico.</p>
+  </div>
+  ${exists ? `
+  <div class="card">
+    <p><b>Se sta usando il suo dispositivo personale</b>, invii il file con le risposte al clinico e poi lo cancelli da qui.</p>
+    <button class="btn primary" onclick="sendRecord('${lastId}')">Invia le risposte al clinico</button>
+    <button class="btn danger" onclick="removeLocal('${lastId}')">Cancella da questo dispositivo</button>
+    <p class="mute small">Se invece sta compilando sul dispositivo del clinico, non serve fare altro.</p>
+  </div>` : ''}
+  <button class="btn" onclick="go('home')">Torna all'inizio</button>`;
+}
+
+function payloadOf(r) {
+  return { tipo: 'isi-risposte', versione: 2, record: Object.assign({ id: r.id, code: r.code, completedAt: r.completedAt, answers: r.answers }, r.forma === 'ridotta' ? { forma: 'ridotta' } : {}) };
+}
+async function sendRecord(id) {
+  const r = db.records.find((x) => x.id === id); if (!r) return;
+  const name = `isi_${slug(r.code)}_${r.completedAt.slice(0, 10)}.json`;
+  const text = JSON.stringify(payloadOf(r), null, 2);
+  try {
+    const file = new File([text], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Risposte ISI' }); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  download(name, text, 'application/json');
+}
+function removeLocal(id) {
+  if (!confirm('Cancellare le risposte da questo dispositivo? Assicuratevi di averle già inviate al clinico.')) return;
+  db.records = db.records.filter((r) => r.id !== id); persist(); lastId = null; go('home');
+}
+
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<div class="copyright-mc" style="text-align:center;font-size:12px;line-height:1.4;color:#888;padding:18px 12px calc(18px + env(safe-area-inset-bottom));">&copy; 2026 Maurizio Ciampa</div>
+</body>
+</html>
