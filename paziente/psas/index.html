@@ -142,13 +142,11 @@ const ITEMS = [
 const GRUPPI = [{ da: 0, titolo: 'Sintomi cognitivi' }, { da: 8, titolo: 'Sintomi somatici' }];
 const NUM = i => String(i + 1);
 const VALORI = [1, 2, 3, 4, 5];
-/* intestazione di gruppo sul primo item mostrato del gruppo */
 const grpDi = (forma, i) => GRUPPI.find((g, k) => { const fine = k + 1 < GRUPPI.length ? GRUPPI[k + 1].da : ITEMS.length; for (let j = g.da; j < fine; j++) if (forma !== 'ridotta' || FORMA_RIDOTTA.includes(j)) return j === i; return false; });
 const RISPOSTE = ['Per niente', 'Leggero', 'Moderato', 'Molto', 'Tantissimo'];
 const FREQ = 4;
 const RLABEL = v => v === null ? 'non somministrata' : `${v} – ${RISPOSTE[VALORI.indexOf(v)].toLowerCase()}`;
 const MIN = 16, MAX = 80;
-/* Forma ridotta: voci mantenute (indici 0-based) */
 const FORMA_RIDOTTA = [0, 2, 6, 7, 9, 10, 12, 15];
 const inForma = (forma, i) => forma !== 'ridotta' || FORMA_RIDOTTA.includes(i);
 const posForma = (forma, i) => forma === 'ridotta' ? FORMA_RIDOTTA.indexOf(i) : i;

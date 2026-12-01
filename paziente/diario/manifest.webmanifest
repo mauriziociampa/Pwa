@@ -1,6 +1,6 @@
 {
-  "name": "Diario del sonno – Studio",
-  "short_name": "Diario Studio",
+  "name": "Diario del sonno",
+  "short_name": "Diario",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -18,5 +18,6 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "description": "Diario del sonno: compilazione per il paziente"
 }

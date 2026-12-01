@@ -141,7 +141,6 @@ const RISPOSTE = ['Mai', 'Raramente', 'Qualche volta', 'Frequentemente', 'Sempre
 const FREQ = 3;
 const RLABEL = v => v === null ? 'non somministrata' : RISPOSTE[VALORI.indexOf(v)];
 const MIN = 0, MAX = 52;
-/* Forma ridotta: voci mantenute (indici 0-based) */
 const FORMA_RIDOTTA = [1, 4, 5, 6, 8, 9, 10, 11, 12];
 const inForma = (forma, i) => forma !== 'ridotta' || FORMA_RIDOTTA.includes(i);
 const posForma = (forma, i) => forma === 'ridotta' ? FORMA_RIDOTTA.indexOf(i) : i;
