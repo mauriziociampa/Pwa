@@ -4,10 +4,24 @@
 :root{--navy:#173b57;--blue:#286a8a;--pale:#edf4f7;--line:#d8e2e8;--ink:#172630;--muted:#60717c;--white:#fff;--red:#a13e3e}*{box-sizing:border-box}body{margin:0;background:#f5f7f8;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:var(--navy);color:white;padding:22px 18px 18px;padding-top:calc(18px + env(safe-area-inset-top))}header h1{font-size:24px;margin:0 0 4px}header p{margin:0;color:#d9e8ef;font-size:14px}nav{display:flex;gap:7px;padding:10px;background:white;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}nav button{flex:1;border:0;border-radius:10px;padding:10px 4px;background:#eef2f4;color:#27404e;font-weight:650;font-size:13px}nav button.active{background:var(--navy);color:white}main{max-width:780px;margin:auto;padding:14px 12px 50px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px;margin:0 0 13px;box-shadow:0 2px 8px #18384b08}h2{font-size:18px;margin:0 0 12px;color:var(--navy)}h3{font-size:15px;margin:16px 0 8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:650;color:#344b59}input,select,textarea{width:100%;min-height:43px;padding:10px 11px;border:1px solid #bfcdd5;border-radius:9px;background:#fff;color:var(--ink);font:inherit}input[type=number]{appearance:textfield}textarea{min-height:78px;resize:vertical}.hint{font-size:12px;color:var(--muted);margin-top:4px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:12px 14px;font:650 14px inherit;cursor:pointer}button.primary{background:var(--navy);color:white;flex:1}button.secondary{background:var(--pale);color:var(--navy)}button.danger{background:#faeeee;color:var(--red)}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted)}.entry-actions{display:flex;gap:6px;white-space:nowrap}.smallbtn{border:0;border-radius:7px;padding:7px 8px;background:var(--pale);color:var(--navy);font-size:12px}.notice{background:#fff8e8;border:1px solid #ead8a9;border-radius:10px;padding:11px;font-size:12px;color:#5f4b20}.empty{color:var(--muted);font-size:14px;padding:10px 0}.hidden{display:none!important}footer{font-size:12px;color:var(--muted);padding:4px 4px 20px}@media(max-width:390px){.grid{gap:9px}.panel{padding:13px}nav button{font-size:12px}}@media print{body{background:white}header,nav,.no-print,button,footer{display:none!important}main{padding:0;max-width:none}.panel{box-shadow:none;break-inside:avoid;border:1px solid #bbb}}
 body.wide main{max-width:1100px}
 
+</style><style id="bedBtnCss">
+#bedPanel h2{margin-top:0}
+#bedPanel .bedbtn{width:100%;flex:none;font-size:19px;padding:18px 14px;background:var(--navy);color:#fff}
+#bedPanel .bedset{background:var(--pale);border-radius:10px;padding:11px 13px;margin:0 0 8px}
+#bedPanel .bedlink{background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--blue);text-decoration:underline;cursor:pointer;flex:none}
+#bedPanel .bededit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 </style></head><body>
 <header><h1>Diario del sonno </h1><p>Registrazione quotidiana · i dati restano su questo dispositivo</p></header>
 <nav class="no-print"><button class="active" data-tab="diary">Diario</button><button data-tab="data">Esporta e archivio</button></nav><main>
-<section id="diaryTab"><form id="entryForm"><div class="panel"><h2>La notte appena trascorsa</h2><div class="grid">
+<section id="diaryTab"><div class="panel no-print" id="bedPanel"><h2>Messa a letto</h2>
+<p id="bedIntro">Quando vai a letto premi il primo tasto, quando spegni la luce per dormire il secondo: gli orari vengono salvati e al risveglio li ritrovi già inseriti nel diario. Il resto lo compili al mattino.</p>
+<div class="bedset hidden" id="bedSetMsg"></div>
+<div class="actions"><button type="button" class="primary bedbtn" id="bedNow">🌙 Vado a letto ora</button><button type="button" class="primary bedbtn" id="trySleepNow">😴 Provo a dormire ora</button></div>
+<div class="actions hidden" id="bedSet"><button type="button" class="primary" id="bedComplete">Compila il diario di questa notte</button><button type="button" class="secondary" id="bedChange">Cambia orari</button><button type="button" class="secondary" id="bedCancel">Annulla</button></div>
+<p class="hint" id="bedOtherWrap"><button type="button" class="bedlink" id="bedOther">Ho dimenticato di premere: inserisco gli orari a mano</button></p>
+<div id="bedEdit" class="hidden"><div class="bededit"><div class="field"><label for="bedEditTime">Ora di messa a letto</label><input type="time" id="bedEditTime"></div><div class="field"><label for="tryEditTime">Ora in cui provi a dormire</label><input type="time" id="tryEditTime"></div><div class="field full"><label for="bedEditDate">Data del risveglio</label><input type="date" id="bedEditDate"></div></div><div class="actions"><button type="button" class="primary" id="bedEditOk">Salva orari</button><button type="button" class="secondary" id="bedEditNo">Chiudi</button></div></div>
+<p class="hint" id="bedMsg" role="status"></p></div>
+<form id="entryForm"><div class="panel"><h2>La notte appena trascorsa</h2><div class="grid">
 <div class="field"><label for="date">Data del risveglio</label><input id="date" type="date" required></div>
 <div class="field"><label for="quality">Qualità del sonno</label><select id="quality"><option value="">Non indicata</option><option value="0">0 · pessima</option><option value="1">1 · molto scarsa</option><option value="2">2 · scarsa</option><option value="3">3 · discreta</option><option value="4">4 · buona</option><option value="5">5 · ottima</option></select></div>
 <div class="field"><label for="bed">Ora in cui sei andato/a a letto</label><input id="bed" type="time" required></div>
@@ -65,4 +79,37 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 </script>
 
 <div class="copyright-mc" style="text-align:center;font-size:12px;line-height:1.4;color:#888;padding:18px 12px calc(18px + env(safe-area-inset-bottom));">&copy; 2026 Maurizio Ciampa</div>
+<script id="bedBtnJs">
+(function(){
+const PK='diarioSonno.bedPending.v1',g=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0'),HM=/^\d{2}:\d{2}$/;
+const isoOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const label=s=>{const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const hm=n=>pad(n.getHours())+':'+pad(n.getMinutes());
+function wakeDate(now){const d=new Date(now);if(d.getHours()>=12)d.setDate(d.getDate()+1);return isoOf(d)}
+function getP(){try{const p=JSON.parse(localStorage.getItem(PK)||'null');if(!p||!p.date)return null;const bed=HM.test(p.bed||'')?p.bed:'',tr=HM.test(p.trySleep||'')?p.trySleep:'';return bed||tr?{date:p.date,bed,trySleep:tr}:null}catch(e){return null}}
+function setP(p){try{localStorage.setItem(PK,JSON.stringify({...p,at:new Date().toISOString()}))}catch(e){}}
+function clrP(){try{localStorage.removeItem(PK)}catch(e){}}
+function hasEntry(date){try{return JSON.parse(localStorage.getItem('diarioSonno.v1')||'[]').some(e=>e&&e.date===date)}catch(e){return false}}
+function msg(t){g('bedMsg').textContent=t||''}
+function editing(){try{return typeof editingDate!=='undefined'&&!!editingDate}catch(e){return false}}
+const F={bed:'bed',trySleep:'trySleep'},last={bed:'',trySleep:''};
+function render(){const p=getP();g('bedSet').classList.toggle('hidden',!p);g('bedSetMsg').classList.toggle('hidden',!p);g('bedIntro').classList.toggle('hidden',!!p);g('bedNow').classList.toggle('hidden',!!(p&&p.bed));g('trySleepNow').classList.toggle('hidden',!!(p&&p.trySleep));g('bedOtherWrap').classList.toggle('hidden',!!p);if(!p)return;const ended=p.date<=isoOf(new Date());const parts=[];if(p.bed)parts.push('a letto alle <b>'+p.bed+'</b>');if(p.trySleep)parts.push('provato a dormire alle <b>'+p.trySleep+'</b>');g('bedSetMsg').innerHTML='Registrato: '+parts.join(' · ')+' — notte che termina il <b>'+label(p.date)+'</b>.'+(ended?'':' Buonanotte! Al risveglio riapri l\u2019app: troverai gli orari già inseriti.');g('bedComplete').classList.toggle('hidden',!ended)}
+function apply(){const p=getP();if(!p||editing()||hasEntry(p.date)||g('date').value!==p.date)return false;let done=false;for(const k of ['bed','trySleep']){const el=g(F[k]),v=p[k];if(!v)continue;if(!el.value||el.value===last[k]){if(el.value!==v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));done=true}last[k]=v}}if(done&&typeof showMessage==='function')showMessage('Orari già inseriti ('+[p.bed&&'letto '+p.bed,p.trySleep&&'provo a dormire '+p.trySleep].filter(Boolean).join(', ')+'): controllali e compila il resto.');return done}
+function put(field,val,date){if(hasEntry(date)){msg('Per la notte che termina il '+label(date)+' esiste già una registrazione: aprila da «Esporta e archivio» per modificarla.');return false}let p=getP();if(p&&p.date!==date){if(!confirm('C\u2019è già un orario registrato per la notte del '+label(p.date)+' non ancora completata. Vuoi sostituirlo?'))return false;p=null}if(p&&p[field]&&!confirm('Hai già registrato questo orario ('+p[field]+'). Vuoi sostituirlo con '+val+'?'))return false;setP({...(p||{bed:'',trySleep:''}),date,[field]:val});render();apply();return true}
+g('bedNow').addEventListener('click',()=>{const n=new Date();if(put('bed',hm(n),wakeDate(n)))msg('Messa a letto registrata. Buonanotte!')});
+g('trySleepNow').addEventListener('click',()=>{const n=new Date();if(put('trySleep',hm(n),wakeDate(n)))msg('Orario in cui provi a dormire registrato.')});
+function openEdit(){const p=getP();g('bedEditTime').value=p?p.bed:'';g('tryEditTime').value=p?p.trySleep:'';g('bedEditDate').value=p?p.date:wakeDate(new Date());g('bedEdit').classList.remove('hidden');g('bedEditTime').focus()}
+g('bedOther').addEventListener('click',openEdit);g('bedChange').addEventListener('click',openEdit);
+g('bedEditNo').addEventListener('click',()=>g('bedEdit').classList.add('hidden'));
+g('bedEditOk').addEventListener('click',()=>{const b=g('bedEditTime').value,t=g('tryEditTime').value,d=g('bedEditDate').value;if(!d||(!b&&!t)){msg('Indica almeno un orario e la data.');return}if(hasEntry(d)){msg('Per la notte che termina il '+label(d)+' esiste già una registrazione: aprila da «Esporta e archivio» per modificarla.');return}const old=getP();if(old&&old.date!==d&&!confirm('C\u2019è già un orario registrato per la notte del '+label(old.date)+'. Vuoi sostituirlo?'))return;setP({date:d,bed:b,trySleep:t});msg('Orari salvati.');render();apply();g('bedEdit').classList.add('hidden')});
+g('bedCancel').addEventListener('click',()=>{if(!confirm('Annullare gli orari registrati?'))return;clrP();if(!editing())for(const k of ['bed','trySleep']){const el=g(F[k]);if(last[k]&&el.value===last[k]){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}))}last[k]=''}msg('Orari annullati.');render()});
+g('bedComplete').addEventListener('click',()=>{const p=getP();if(!p)return;g('date').value=p.date;g('date').dispatchEvent(new Event('change',{bubbles:true}));apply();g('entryForm').scrollIntoView({behavior:'smooth',block:'start'})});
+const cf=window.clearForm;if(typeof cf==='function')window.clearForm=function(k){cf.apply(this,arguments);apply()};
+g('date').addEventListener('change',apply);
+g('entryForm').addEventListener('submit',()=>{const d=g('date').value,p=getP();if(p&&p.date===d&&hasEntry(d)){clrP();last.bed=last.trySleep='';render()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const p=getP();if(p&&p.date<=isoOf(new Date())&&!editing()&&g('date').value<p.date&&!g('bed').value&&!g('trySleep').value&&!g('finalWake').value)g('date').value=p.date;render();apply()});
+render();apply();
+})();
+</script>
 </body></html>
