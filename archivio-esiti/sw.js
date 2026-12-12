@@ -1,5 +1,5 @@
 /* Service worker: funzionamento offline. Aggiorna VERSION a ogni modifica dei file. */
-const VERSION = 'archivio-esiti-v18';
+const VERSION = 'archivio-esiti-v19';
 const FILES = [
   './', './index.html', './style.css', './core.js', './app.js', './manifest.webmanifest',
   './vendor/xlsx.full.min.js', './icons/icon-192.png', './icons/icon-512.png',
