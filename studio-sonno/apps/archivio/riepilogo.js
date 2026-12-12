@@ -55,7 +55,7 @@ const SINT = {
   diario: {
     cat: s => (s.se == null ? 'SE non calcolabile' : s.se >= 85 ? 'Efficienza del sonno media ≥ 85%' : 'Efficienza del sonno media < 85%'),
     order: ['Efficienza del sonno media ≥ 85%', 'Efficienza del sonno media < 85%', 'SE non calcolabile'],
-    key: [{ s: 'se' }, { s: 'tst' }, { s: 'sol' }, { s: 'waso' }, { s: 'bsri' }],
+    key: [{ s: 'se' }, { s: 'tst' }, { s: 'sol' }, { s: 'waso' }, { s: 'bsri' }, { s: 'wiqs' }],
   },
 };
 
