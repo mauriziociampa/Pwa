@@ -37,10 +37,10 @@
     }
     return { coppie, sri: coppie ? -100 + 200 * uguali / (coppie * 1440) : null };
   }
-  // WIQS (Weekly Index of Quality Sleep), come nel Calcolatore clinico: notte buona SE >= 85 (2 punti), intermedia 75–84,9 (1), scarsa < 75 (0);
-  // notti problematiche q = scarse + intermedie/3, penalità progressiva q(q-1)/2 (zero se q <= 1); WIQS = 100 × (punti − penalità) / (2 × notti con SE valida), minimo 0;
+  // WISQ (Weekly Index of Sleep Quality), come nel Calcolatore clinico: notte buona SE >= 85 (2 punti), intermedia 75–84,9 (1), scarsa < 75 (0);
+  // notti problematiche q = scarse + intermedie/3, penalità progressiva q(q-1)/2 (zero se q <= 1); WISQ = 100 × (punti − penalità) / (2 × notti con SE valida), minimo 0;
   // settimane = blocchi di 7 giorni dalla prima notte del periodo, calcolato con almeno 5 notti con SE valida.
-  function wiqsSettimane(cs) {
+  function wisqSettimane(cs) {
     const v = cs.filter(x => Number.isFinite(Date.parse(x.n.date + 'T00:00:00Z'))).sort((x, y) => String(x.n.date).localeCompare(String(y.n.date)));
     if (!v.length) return [];
     const d0 = Date.parse(v[0].n.date + 'T00:00:00Z') / 86400000, W = [];
@@ -50,7 +50,7 @@
       for (const x of w) { const se = x.c.se; if (se == null || !Number.isFinite(se)) continue; if (se >= 85) b++; else if (se >= 75) i++; else s++; }
       const n = b + i + s;
       const q = s + i / 3, pen = q > 1 ? q * (q - 1) / 2 : 0;
-      return { n, scarse: s, wiqs: n >= 5 ? Math.max(0, 100 * (2 * b + i - pen) / (2 * n)) : null };
+      return { n, scarse: s, wisq: n >= 5 ? Math.max(0, 100 * (2 * b + i - pen) / (2 * n)) : null };
     });
   }
   // stessa funzione calc() del Calcolatore clinico
@@ -116,9 +116,9 @@
       { key: 'nValide', label: 'Notti con TST calcolabile', decimals: 0 },
       { key: 'bsri', label: 'BSRI (tentativo di dormire – alzata)', decimals: 1 },
       { key: 'bsriCoppie', label: 'Coppie di notti consecutive per BSRI', decimals: 0 },
-      { key: 'wiqs', label: 'WIQS medio (settimane valide)', decimals: 0 },
-      { key: 'wiqsMin', label: 'WIQS minimo (settimana peggiore)', decimals: 0 },
-      { key: 'wiqsSett', label: 'Settimane valide per WIQS', decimals: 0 },
+      { key: 'wisq', label: 'WISQ medio (settimane valide)', decimals: 0 },
+      { key: 'wisqMin', label: 'WISQ minimo (settimana peggiore)', decimals: 0 },
+      { key: 'wisqSett', label: 'Settimane valide per WISQ', decimals: 0 },
       { key: 'notteScarse', label: 'Notti scarse (SE < 75%)', decimals: 0 },
       { key: 'sdSol', label: 'DS SOL (min)', decimals: 1 },
       { key: 'cvSol', label: 'CV SOL (%)', decimals: 1 },
@@ -160,8 +160,8 @@
         sdMidTib: sd(raw.notti.map(n => night(midpoint(toMin(n.bed), toMin(n.outBed))))),
         sdMidSonno: sd(raw.notti.map(n => night(midpoint(toMin(n.trySleep), toMin(n.finalWake))))),
       };
-      const ws = wiqsSettimane(cs), wv = ws.filter(w => w.wiqs != null).map(w => w.wiqs);
-      scores.wiqs = avg(wv); scores.wiqsMin = wv.length ? Math.min(...wv) : null; scores.wiqsSett = wv.length;
+      const ws = wisqSettimane(cs), wv = ws.filter(w => w.wisq != null).map(w => w.wisq);
+      scores.wisq = avg(wv); scores.wisqMin = wv.length ? Math.min(...wv) : null; scores.wisqSett = wv.length;
       scores.notteScarse = cs.filter(x => x.c.se != null && Number.isFinite(x.c.se) && x.c.se < 75).length;
       const notes = [];
       if (scores.nValide < raw.nNotti) notes.push(`${raw.nNotti - scores.nValide} notti con dati incompleti o incoerenti escluse dal calcolo di TST e SE`);
@@ -171,6 +171,6 @@
         : `SE media ${fmt(scores.se)}% (${scores.se >= 85 ? '85% o più' : 'sotto l’85%'}) · TST medio ${Math.floor(scores.tst / 60)} h ${String(Math.round(scores.tst % 60)).padStart(2, '0')} min`;
       return { scores, category, notes };
     },
-    reference: 'Valori medi delle notti del periodo, calcolati per notte con le formule del Calcolatore clinico: TIB = ingresso a letto → uscita dal letto; TST = (tentativo di dormire → uscita dal letto) − SOL − WASO − veglia terminale; SE = TST/TIB × 100; DSE = SOL + TST + WASO + veglia terminale; SE1 = TST/DSE × 100. Le notti con dati incoerenti sono escluse dal calcolo di TST, SE, DSE e SE1. BSRI (Behavioral Sleep Regularity Index) da diario, variante comportamentale dello SRI di Phillips et al. 2017 e non confrontabile con esso: quota di minuti nello stesso stato a 24 h di distanza su notti consecutive, da -100 a +100 (100 = perfettamente regolare); stato = a letto per dormire dal tentativo di dormire (inizio, non l’addormentamento: SOL inclusa) all’alzata (fine: veglia terminale inclusa); inizio e fine dipendono entrambi dalle scelte del soggetto; altrimenti fuori dal letto. Variabilità di SOL e WASO: DS campionaria (min) e CV = DS/media × 100 sulle notti del periodo (CV non calcolabile con media nulla). Regolarità: deviazione standard campionaria (min) di messa a letto, inizio sonno, fine sonno, alzata e dei punti medi (a letto; del sonno), calcolata sulle notti del periodo con orari su scala notturna continua (prima delle 18:00 = giorno dopo). WIQS (Weekly Index of Quality Sleep), indice descrittivo non validato basato solo sulla SE: notte buona SE ≥ 85% (2 punti), intermedia 75–84,9% (1 punto), scarsa < 75% (0 punti); penalità progressiva sulle notti problematiche q = scarse + intermedie/3 (tre intermedie valgono una scarsa): penalità = q(q−1)/2, zero se q ≤ 1; WIQS = 100 × (punti − penalità) / (2 × notti con SE valida), minimo 0; fasce ≥ 75 buona, 55–74 discreta, < 55 non ottimale; settimane = blocchi di 7 giorni dalla prima notte del periodo, con almeno 5 notti con SE valida; nell’Archivio: media e minimo dei WIQS settimanali del periodo. Soglia di riferimento sul grafico: SE 85%. Stime da dati auto-riferiti.',
+    reference: 'Valori medi delle notti del periodo, calcolati per notte con le formule del Calcolatore clinico: TIB = ingresso a letto → uscita dal letto; TST = (tentativo di dormire → uscita dal letto) − SOL − WASO − veglia terminale; SE = TST/TIB × 100; DSE = SOL + TST + WASO + veglia terminale; SE1 = TST/DSE × 100. Le notti con dati incoerenti sono escluse dal calcolo di TST, SE, DSE e SE1. BSRI (Behavioral Sleep Regularity Index) da diario, variante comportamentale dello SRI di Phillips et al. 2017 e non confrontabile con esso: quota di minuti nello stesso stato a 24 h di distanza su notti consecutive, da -100 a +100 (100 = perfettamente regolare); stato = a letto per dormire dal tentativo di dormire (inizio, non l’addormentamento: SOL inclusa) all’alzata (fine: veglia terminale inclusa); inizio e fine dipendono entrambi dalle scelte del soggetto; altrimenti fuori dal letto. Variabilità di SOL e WASO: DS campionaria (min) e CV = DS/media × 100 sulle notti del periodo (CV non calcolabile con media nulla). Regolarità: deviazione standard campionaria (min) di messa a letto, inizio sonno, fine sonno, alzata e dei punti medi (a letto; del sonno), calcolata sulle notti del periodo con orari su scala notturna continua (prima delle 18:00 = giorno dopo). WISQ (Weekly Index of Sleep Quality), indice descrittivo non validato basato solo sulla SE: notte buona SE ≥ 85% (2 punti), intermedia 75–84,9% (1 punto), scarsa < 75% (0 punti); penalità progressiva sulle notti problematiche q = scarse + intermedie/3 (tre intermedie valgono una scarsa): penalità = q(q−1)/2, zero se q ≤ 1; WISQ = 100 × (punti − penalità) / (2 × notti con SE valida), minimo 0; fasce ≥ 75 buona, 55–74 discreta, < 55 non ottimale; settimane = blocchi di 7 giorni dalla prima notte del periodo, con almeno 5 notti con SE valida; nell’Archivio: media e minimo dei WISQ settimanali del periodo. Soglia di riferimento sul grafico: SE 85%. Stime da dati auto-riferiti.',
   });
 })();
