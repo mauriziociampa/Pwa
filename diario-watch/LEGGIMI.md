@@ -6,5 +6,7 @@ Copia separata della versione Studio del diario del sonno (`studio-sonno/apps/di
 - Sezione **Diario › Dati Apple Watch**: «Aggiorna dal Watch» avvia il Comando Rapido «Esporta sonno» (righe `inizio;fine;fase`); al rientro «Incolla dati Watch» importa i campioni. Notti attribuite alla data del risveglio, riposini al giorno in cui avvengono.
 - **Area clinico › Confronto con Apple Watch**: TST, SOL, WASO, veglia terminale, SE e SE1 del Watch calcolati nella finestra del diario (tentativo di dormire → uscita dal letto), differenze diario − Watch, fasi, latenza REM, punto medio; grafici a linee e pagina dedicata nel report PDF.
 - I dati del Watch viaggiano nel backup JSON completo (campo `watch`).
+- **Area clinico › Qualità settimanale (WISQ e WISQ-c)** (dal 21/12/2026): oltre al WISQ, l'indice di consecutività (IC) e il WISQ composito (WISQ-c = ¾ WISQ + ¼ IC), con le stesse regole del diario clinico v25. IC = 100 × (1 − K / coppie di notti consecutive valide), pesi buona 0, intermedia 1/3, scarsa 1; calcolati con almeno 5 notti valide e 3 coppie. Peso ¼ convenzionale, da validare (Perlis et al., 2014, https://doi.org/10.1111/jsr.12150).
+- Versione paziente in `paziente/diario-watch` (dal 21/12/2026), generata con `_strumenti/crea_paziente.py`: solo diario e dati Apple Watch, senza area clinico. Il paziente invia al clinico il backup JSON completo, che contiene anche i dati del Watch e si importa in questa versione.
 
 © 2026 Maurizio Ciampa
